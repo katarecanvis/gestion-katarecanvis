@@ -1,0 +1,45 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Pedido;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Pedido>
+ */
+class PedidoFactory extends Factory
+{
+    protected $model = Pedido::class;
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        $faker = $this->faker;
+
+
+        return [
+            'proveedor' => $faker->company(),
+            'telefono_cliente' => $faker->numerify('6########'),
+            'nombre_cliente' => $faker->name(),
+            'referencias' => [
+                [
+                    'nombre' => $faker->sentence(6),
+                    'descripcion' => $faker->sentence(25),
+                    'cantidad' => $faker->numberBetween(1, 10),
+                ],
+                [
+                    'nombre' => $faker->sentence(6),
+                    'descripcion' => $faker->sentence(25),
+                    'cantidad' => $faker->numberBetween(1, 10),
+                ],
+            ],
+            'precio_producto' => $faker->numberBetween(50000, 100000),
+            'paga_senial' => $faker->numberBetween(25000, int2: 50000),
+        ];
+    }
+}
+
