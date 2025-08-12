@@ -21,7 +21,7 @@ return new class extends Migration
             $table->date('fecha_vencimiento');
             $table->string('estado_vale');
             $table->text('descripcion')->nullable();
-            $table->text('codigo_vale')->unique();
+            $table->string('codigo_vale')->unique();
             $table->timestamps();
         });
     }
