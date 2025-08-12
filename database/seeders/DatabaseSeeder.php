@@ -5,7 +5,8 @@ namespace Database\Seeders;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Database\Seeders\DeudaSeeder;
-use Database\Seeders\UserSeedr;
+use Database\Seeders\UserSeeder;
+use Database\Seeders\ValeSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -25,6 +26,7 @@ class DatabaseSeeder extends Seeder
             DeudaSeeder::class,
             PedidoSeeder::class,
             UserSeeder::class,
+            ValeSeeder::class,
         ]);
     }
 }
