@@ -19,7 +19,7 @@ class ValeController extends Controller
     {
         //
 
-        return Inertia::render('Vales/Index', ['valesData' => Vale::all()]);
+        return Inertia::render('Vales/Index', ['valesData' => Vale::orderBy('id', 'desc')->get()]);
     }
 
    
@@ -39,7 +39,7 @@ class ValeController extends Controller
                 'nombre_cliente' => 'required|string|max:255',
                 'cantidad_inicial' => 'required|numeric|min:0',
                 'cantidad_actual' => 'required|numeric|min:0',
-                'telefono' => 'required|string|max:10',
+                'telefono' => 'required|numeric|digits_between:9,10',
                 'fecha_creacion' => 'required|date',
                 'fecha_vencimiento' => 'required|date|after:fecha_creacion',
                 'estado_vale' => 'required|string|in:activo,inactivo,vencido,usado',
@@ -58,7 +58,7 @@ class ValeController extends Controller
 
             Vale::create($validated);
 
-            return redirect()->back()->with('success', 'Vale creado correctamente.');
+            return redirect()->back()->with('successToast', 'Vale creado correctamente.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
@@ -89,7 +89,7 @@ class ValeController extends Controller
             ]);
 
             Vale::where('id', $id)->update($validated);
-            return redirect()->back()->with('success', 'Vale editado con exito.');
+            return redirect()->back()->with('successToast', 'Vale editado con exito.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
@@ -120,7 +120,7 @@ class ValeController extends Controller
                 'nombre_cliente' => 'required|string|max:255',
                 'cantidad_inicial' => 'required|numeric|min:0',
                 'cantidad_actual' => 'required|numeric|min:0',
-                'telefono' => 'required|string|max:10',
+                'telefono' => 'required|numeric|digits_between:9,10',
                 'fecha_creacion' => 'required|date',
                 'fecha_vencimiento' => 'required|date|after:fecha_creacion',
                 'estado_vale' => 'required|string|in:activo,inactivo,vencido,usado',
@@ -133,7 +133,7 @@ class ValeController extends Controller
             
             Vale::where('id', $id)->update($validated);
 
-            return redirect()->back()->with('success', 'Vale editado con exito.');
+            return redirect()->back()->with('successToast', 'Vale editado con exito.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
@@ -160,7 +160,7 @@ class ValeController extends Controller
         try {
            
             Vale::destroy($id);
-            return redirect()->back()->with('success', 'Vale eliminado con éxito.');
+            return redirect()->back()->with('successToast', 'Vale eliminado con éxito.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
         } catch (\Illuminate\Database\QueryException $e) {
@@ -168,7 +168,8 @@ class ValeController extends Controller
             throw $e; 
             // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
         }
 
     }

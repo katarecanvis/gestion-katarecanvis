@@ -19,6 +19,7 @@ return new class extends Migration
             $table->json('referencias')->nullable();
             $table->integer('precio_producto');
             $table->integer('paga_senial');
+            $table->boolean('confirmado')->nullable()->default(false);
             $table->timestamps();
         });
     }

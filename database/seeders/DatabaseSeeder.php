@@ -3,10 +3,14 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
+use App\Models\Presupuesto;
 use Illuminate\Database\Seeder;
 use Database\Seeders\DeudaSeeder;
 use Database\Seeders\UserSeeder;
 use Database\Seeders\ValeSeeder;
+use Database\Seeders\PresupuestoSeeder;
+use Database\Seeders\GarantiaSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -27,6 +31,8 @@ class DatabaseSeeder extends Seeder
             PedidoSeeder::class,
             UserSeeder::class,
             ValeSeeder::class,
+            PresupuestoSeeder::class,
+            GarantiaSeeder::class,
         ]);
     }
 }

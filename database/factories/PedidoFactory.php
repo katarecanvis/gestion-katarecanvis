@@ -39,6 +39,7 @@ class PedidoFactory extends Factory
             ],
             'precio_producto' => $faker->numberBetween(50000, 100000),
             'paga_senial' => $faker->numberBetween(25000, int2: 50000),
+            'confirmado' => $faker->boolean(),
         ];
     }
 }

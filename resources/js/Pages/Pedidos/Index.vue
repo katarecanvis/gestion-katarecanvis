@@ -2,6 +2,9 @@
 import { ref, computed, reactive } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
+// donde uses la notificación
+import Swal from 'sweetalert2'
+import 'sweetalert2/dist/sweetalert2.min.css'
 
 import {
     HomeIcon,
@@ -16,7 +19,10 @@ const page = usePage();
 //importar errores y mensajes de exito
 const mensajeExito =  computed(() => page.props.flash?.success);
 const mensajeError =  computed(() => page.props.flash?.error);
+const mensajeErrosuccessConfirmacion =  computed(() => page.props.flash?.successConfirmacion);
 const proveedores =  computed(() => page.props.proveedores);
+
+const mensajeExitoToast =  computed(() => page.props.flash?.successToast);
 
 
 
@@ -42,6 +48,7 @@ const tableHeaders = [
     { text: 'Precio Producto', value: 'precio_producto', sortable: true },
     { text: 'Paga Señal', value: 'paga_senial', sortable: true },
     { text: 'Referencias', value: 'referencias', sortable: true },
+    { text: 'Confirmado', value: 'confirmado', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];
 
@@ -67,12 +74,8 @@ function  showModalEditar(item) {
     formEditarPedido.referencias = item.referencias
     formEditarPedido.precio_producto =  centsToEuros(item.precio_producto)
     formEditarPedido.paga_senial = centsToEuros(item.paga_senial)
+    formEditarPedido.confirmado = item.confirmado
 
-    // const payload = {
-    //     ...formCreatePedido,
-    //     precio_producto: eurosToCents(formCreatePedido.precio_producto),
-    //     paga_senial: eurosToCents(formCreatePedido.paga_senial),
-    // };
 }
 
 function addReferenciaEditar() {
@@ -92,9 +95,20 @@ function sendFormEditarPedido(){
     };
 
     // console.log(payload)    
-    router.put(route('pedido.update', payload.id), payload, {
+    router.post(route('pedido.update', payload.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
+
+            console.log(mensajeExitoToast.value)
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Pedido modificado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formEditarPedido).forEach(key => {
                 if (key === 'referencias') {
                     formEditarPedido.referencias = []
@@ -102,12 +116,11 @@ function sendFormEditarPedido(){
                     formCreatePedido[key] = ''
                 }
             });
-            errores.value = {}; // Limpiar errores
-            mensajeError.value = '';
+            erroresEditarPedido.value = {}; // Limpiar erroresEditarPedido
         },
         onError: (err) => {
-            errores.value = err; 
-            mensajeExito.value = ''; 
+            erroresEditarPedido.value = err; 
+
         },
         onFinish: () => {
         }
@@ -186,6 +199,15 @@ function sendFormCrearPedido(){
     router.post(route('pedido.store'), payload, {
         onSuccess: () => {
             modalCrearPedido.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Pedido creado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formCreatePedido).forEach(key => {
                 if (key === 'referencias') {
                     formCreatePedido.referencias = []
@@ -225,6 +247,15 @@ function sendFormEliminarPedido(){
     router.post(route('pedido.delete',formEliminarPedido.id), formEliminarPedido, {
         onSuccess: () => {
             EstadoModalEliminarPedido.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Pedido eliminado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formEliminarPedido).forEach(key => {
                 if (key === 'referencias') {
                     formEliminarPedido.referencias = []
@@ -244,6 +275,55 @@ function sendFormEliminarPedido(){
     });
 }
 //<------END ELIMINAR PRODUCTS VALUES ----->
+
+//<------CAMBIAR ESTADO DE PEDIDO ----->
+function cambiarEstado(id,estado){
+
+    const itemOptions = {
+        id:id,
+        estado:estado
+    }
+    // console.log(itemOptions)
+    router.put(route('pedido.upadate.confirmacion',itemOptions.id), itemOptions, {
+        onSuccess: () => {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Pedido actualizado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
+            Object.keys(itemOptions).forEach(key => {
+                itemOptions[key] = ''
+            });
+            errores.value = {}; // Limpiar errores
+            mensajeError.value = '';
+        },
+        onError: (err) => {
+            let errorString = '';
+            for (const key in err) {
+                errorString += `${key}: ${err[key].join(', ')} `;
+            }
+            mensajeError.value = errorString;
+            // // tu limpieza
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: 'No se pudo actualizar',
+                text:  mensajeError.value ?? 'Inténtalo otra vez',
+                showConfirmButton: false,
+                timer: 3000
+            })
+        },
+        onFinish: () => {
+        }
+    });
+    
+
+}
 </script>
 
 <template>
@@ -296,7 +376,7 @@ function sendFormEliminarPedido(){
                             class="space-y-4 my-11"
                             :headers="tableHeaders" 
                             :items="pedidosData"
-                            :search-field="['nombre_cliente', 'descripcion', 'estado_deuda','telefono']" 
+                            :search-field="['proveedor','nombre_cliente','telefono_cliente']" 
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                             :loading="false"
@@ -316,26 +396,22 @@ function sendFormEliminarPedido(){
                             </template>
                         
 
-                            <template #item-estado_deuda="item">
-                                <!-- 
-                                    :class="{
-                                        'clase-siempre': true,
-                                        'clase-condicional': item.condicion === true,
-                                        'otra-clase': otraCondicion
-                                    }" 
-                                -->
-                                <span :class="{
-                                    'px-2 py-1 rounded-full text-xs font-medium': true,
-                                    'bg-green-100 text-green-800': item.estado_deuda === 'activa',
-                                    'bg-yellow-100 text-yellow-800': item.estado_deuda === 'pendiente',
-                                    'bg-red-100 text-red-800': item.estado_deuda === 'vencida',
-                                    'bg-teal-100 text-teal-800': item.estado_deuda === 'saldada'
-                                }
-                                    ">
-                                    {{ item.estado_deuda }}
-                                </span>
-                            </template>
+                            <template #item-confirmado="item">
+                                <td class="w-32">
+                                    
+                                    <button v-if="item.confirmado" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded w-full"
+                                        @click="cambiarEstado(item.id,item.confirmado)"
+                                    >
+                                        <svg class="h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    </button>
+                                    <button v-else class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded w-full"
+                                        @click="cambiarEstado(item.id,item.confirmado)"
+                                    >
+                                        <svg class="h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    </button>
 
+                                </td>
+                            </template>
                             <template #item-referencias="item">
                                 <td class="w-32">
                                     

@@ -2,7 +2,9 @@
 import { ref, computed, reactive } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-
+// donde uses la notificación
+import Swal from 'sweetalert2'
+import 'sweetalert2/dist/sweetalert2.min.css'
 import {
     HomeIcon,
     ArrowLeftIcon,
@@ -17,6 +19,7 @@ const page = usePage();
 const mensajeExito =  computed(() => page.props.flash?.success);
 const mensajeError =  computed(() => page.props.flash?.error);
 
+const mensajeExitoToast =  computed(() => page.props.flash?.successToast);
 
 const errores = ref('');
 const erroresEditarDeuda = ref('');
@@ -142,6 +145,15 @@ function sendformEditarDeuda(){
     router.put(route('deuda.update',formEditarDeuda.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Pedido modificado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             // Limpiar formulario correctamente
             Object.keys(formEditarDeuda).forEach(key => {
                 if (key === 'productos') {
@@ -202,32 +214,6 @@ function modalShowDProducts(item){
     formVerProductosDeuda.descripcion = item.descripcion;
 }
 
-
-//<------END MOSTRAR PRODUCTS  VALUES ----->
-
-
-
-
-
-
-
-
-
-
-//<------CREAR DEUDA VALUES----->
-//variables deuda
-// const formCreateDeuda = reactive({
-//     nombre_cliente: '' ,
-//     cantidad_inicial: '' ,
-//     cantidad_actual: '' ,
-//     telefono: '' ,
-//     estado_deuda: 'activa' ,
-//     productos: [
-//         { cantidad: 1, producto: 'dicta quas iste', precio_unitario: 11521, subtotal: 11521, estado_producto: 'pagado' },
-//         { cantidad: 2, producto: 'fuga repellat quia', precio_unitario: 12149, subtotal: 24298, estado_producto: 'pagado' },
-//     ] ,
-//     descripcion: '' ,
-// })
 
 const formCreateDeuda = reactive({
     nombre_cliente: '' ,
@@ -290,6 +276,15 @@ function sendFormCrearDeuda(){
     router.post(route('deuda.store'), payload, {
         onSuccess: () => {
             modalCrearDeuda.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Deuda creada correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formCreateDeuda).forEach(key => {
                 if (key === 'productos') {
                     formCreateDeuda.productos = []

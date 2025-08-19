@@ -44,14 +44,14 @@ const items = [
         title: 'Gestión de Presupuestos',
         description: 'Administra solicitudes y referencias de clientes',
         action: 'Registrar Solicitud',
-        link: '#',
+        link: route('presupuesto.index'),
         icon: DocumentTextIcon
     },
     {
         title: 'Gestión de Garantías',
         description: 'Registra y actualiza las garantías de productos',
         action: 'Registrar Garantía',
-        link: '#',
+        link: route('garantia.index'),
         icon: CheckCircleIcon
     },
     {
@@ -77,28 +77,53 @@ const items = [
             <h2 class="font-semibold text-xl text-gray-800 leading-tight mt-1 py-2 my-1 ">Bienvenido  {{ $page.props.auth.user.name }}.</h2>
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
                     <h2 class="font-semibold text-xl text-gray-800 leading-tight  py-2  mb-3">¿Qué quieres hacer hoy?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-1 gap-6 py-6 ">
+                        <!-- Card Component Example -->
+                        <div>
+                            <a
+                                :href="items[0].link"
+                                class="flex flex-col items-center justify-center bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition bg-orange-50 hover:bg-orange-500 cursor-pointer group"
+                            >
+                                <component
+                                    :is="items[0].icon"
+                                    class="h-12 w-12 text-orange-600 group-hover:text-orange-700 group-hover:text-white mb-4 transition"
+                                />
+                                <h3 class="text-lg font-semibold text-gray-800 mb-1 group-hover:text-white">
+                                    {{ items[0].title }}
+                                </h3>
+                                <p class="text-gray-500 text-sm mb-4 text-center group-hover:text-white">
+                                    {{ items[0].description }}
+                                </p>
+                                <p class="mt-auto inline-block text-orange-500 font-medium text-sm group-hover:underline group-hover:text-white text-orange-100">
+                                    {{ items[0].action }}
+                                </p>
+                            </a>
+
+                        </div>
+
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         
                         <!-- Card Component Example -->
                         <div
-                            v-for="item in items"
+                            v-for="(item, index) in items.slice(1)"
                             :key="item.title"
                         >
                             <a
                                 :href="item.link"
-                                class="flex flex-col items-center justify-center bg-white border border-gray-100 rounded-xl p-6 shadow-sm hover:shadow-md transition hover:bg-orange-50 cursor-pointer group"
+                                class="flex flex-col items-center justify-center bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition bg-orange-50 hover:bg-orange-500 cursor-pointer group"
                             >
-                                <component
+                            <component
                                     :is="item.icon"
-                                    class="h-12 w-12 text-orange-600 group-hover:text-orange-700 mb-4 transition"
+                                    class="h-12 w-12 text-orange-600 group-hover:text-orange-700 group-hover:text-white mb-4 transition"
                                 />
-                                <h3 class="text-lg font-semibold text-gray-800 mb-1">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-1 group-hover:text-white">
                                     {{ item.title }}
                                 </h3>
-                                <p class="text-gray-500 text-sm mb-4 text-center">
+                                <p class="text-gray-500 text-sm mb-4 text-center group-hover:text-white">
                                     {{ item.description }}
                                 </p>
-                                <p class="mt-auto inline-block text-orange-600 font-medium text-sm group-hover:underline">
+                                <p class="mt-auto inline-block text-orange-500 font-medium text-sm group-hover:underline group-hover:text-white text-orange-100">
                                     {{ item.action }}
                                 </p>
                             </a>

@@ -11,6 +11,7 @@ import {
 } from '@heroicons/vue/24/outline'
 
 
+
 const proovedoresArray = [
     { nombre: "Docnet", logo: "logo_docnet.png", link: "https://b2b.docnet.es/Login.aspx"},
     { nombre: "Partslink24", logo: "logo_partslink24.png", link: "https://www.partslink24.com/partslink24/user/login.do"},

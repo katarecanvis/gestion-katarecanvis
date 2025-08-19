@@ -2,6 +2,9 @@
 import { ref, computed, reactive } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
+// donde uses la notificación
+import Swal from 'sweetalert2'
+import 'sweetalert2/dist/sweetalert2.min.css'
 
 import {
     HomeIcon,
@@ -16,6 +19,7 @@ const page = usePage();
 //importar errores y mensajes de exito
 const mensajeExito =  computed(() => page.props.flash?.success);
 const mensajeError =  computed(() => page.props.flash?.error);
+const mensajeExitoToast =  computed(() => page.props.flash?.successToast);
 
 
 const errores = ref('');
@@ -79,6 +83,15 @@ function sendFormEditarVale(){
     router.put(route('vales.update',formEditarVale.id), formEditarVale, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Vale editado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formEditarVale).forEach(key => formEditarVale[key] = '');
             erroresEditarVale.value = {}; // Limpiar erroresEditarVale
             mensajeError.value = '';
@@ -107,14 +120,24 @@ function showModalEliminar(vale){
     formEliminarVale.id = vale.id;
     formEliminarVale.telefono = vale.telefono;
     formEliminarVale.nombre_cliente = vale.nombre_cliente;
-
     // console.log(vale)
 }
 
 function sendFormEliminarVale(){
-    router.delete(route('vales.delete',formEliminarVale.id), formEliminarVale, {
+
+    router.post(route('vales.delete',formEliminarVale.id), formEliminarVale, {
         onSuccess: () => {
-            modalCrearVale.value = false;
+            console.log('eliminado');
+            EstadoshowModalEliminar.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Vale eliminado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formEliminarVale).forEach(key => formEliminarVale[key] = '');
             errores.value = {}; // Limpiar errores
             mensajeError.value = '';
@@ -122,6 +145,7 @@ function sendFormEliminarVale(){
         onError: (err) => {
             errores.value = err; 
             mensajeExito.value = ''; 
+            console.log(err);
         },
         onFinish: () => {
         }
@@ -150,6 +174,15 @@ function sendFormEditarEstadoVale(vale){
     router.put(route('vales.update.estado',formEditarEstado.id), formEditarEstado, {
         onSuccess: () => {
             EstadoshowModalEstado.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Estado modificado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formEditarEstado).forEach(key => formEditarEstado[key] = '');
             erroresEditarEstadoVale.value = {}; // Limpiar erroresEditarEstadoVale
             mensajeError.value = '';
@@ -182,6 +215,15 @@ function sendFormCrearVale(){
     router.post(route('vales.store'), formCreateVale, {
         onSuccess: () => {
             modalCrearVale.value = false;
+            Swal.fire({
+                toast: true,
+                position: 'top-end',   // esquina superior derecha
+                icon: 'success',
+                title: mensajeExitoToast.value ?? 'Vale creado correctamente',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            })
             Object.keys(formCreateVale).forEach(key => formCreateVale[key] = '');
             errores.value = {}; // Limpiar errores
             mensajeError.value = '';
@@ -289,7 +331,7 @@ function sendFormCrearVale(){
                             <template #item-actions="item" class="py-8 ">
                                 <Menu as="div" class="relative inline-block z-40 py-5">
                                     <MenuButton
-                                        class="bg-indigo-500 text-white  hover:bg-indigo-900 inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring-1 inset-ring-gray-300 hover:bg-gray-50">
+                                        class="bg-indigo-200 text-gray hover:text-gray-300  hover:bg-indigo-900 inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring-1 inset-ring-gray-300 hover:bg-gray-50">
                                             Opciones
                                         <ChevronDownIcon class="-mr-1 size-5 text-gray-400" aria-hidden="true" />
                                     </MenuButton>
@@ -589,7 +631,7 @@ function sendFormCrearVale(){
                                                     </select>
                                                     <div v-if="errores.estado_vale" class="text-red-500 text-xs italic">{{errores.estado_vale }}</div>
                                                 </div>
-                                                
+
                                                 <div class="mb-4">
                                                     <label for="fecha_creacion"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Fecha

@@ -21,6 +21,8 @@
         "@headlessui/vue": "^1.7.23",
         "@heroicons/vue": "^2.2.0",
         "@tailwindplus/elements": "^1.0.7",
+        "@vueuse/core": "^13.6.0",
+        "sweetalert2": "^11.22.3",
         "vue3-easy-data-table": "^1.5.47"
     }
 }

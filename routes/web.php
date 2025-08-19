@@ -4,6 +4,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ValeController;
 use App\Http\Controllers\DeudaController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\PresupuestoController;
+use App\Http\Controllers\GarantiaController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -59,7 +61,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/vales',[ValeController::class, 'Index' ])->name('vales.index');
     Route::post('/crearVale',[ValeController::class, 'store' ])->name('vales.store');
     Route::put('/editarVale/{id}',[ValeController::class, 'update' ])->name('vales.update');
-    Route::delete('/eliminarVale/{id}',[ValeController::class, 'destroy' ])->name('vales.delete');
+    Route::post('/eliminarVale/{id}',[ValeController::class, 'destroy' ])->name('vales.delete');
     Route::put('/editEstado/{id}',[ValeController::class, 'editEstado' ])->name('vales.update.estado');
 
 
@@ -70,11 +72,30 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/editarDeuda/{id}',[DeudaController::class, 'update' ])->name('deuda.update');
 
     //pediudos
-    Route::get('/pedidos',[PedidoController::class, 'Index'])->name('pedidos.index');
+    Route::get('/pedidos',action: [PedidoController::class, 'Index'])->name('pedidos.index');
     Route::post('/crearPedido',[PedidoController::class, 'store' ])->name('pedido.store');
-    Route::put('/editarPedido/{id}',[PedidoController::class, 'update' ])->name('pedido.update');
+    Route::post('/editarPedido/{id}',[PedidoController::class, 'update' ])->name('pedido.update');
     Route::post('/eliminarPedido/{id}',[PedidoController::class, 'destroy' ])->name('pedido.delete');
+    Route::put('/updateConfirmacion/{id}',[PedidoController::class, 'updateConfirmacion' ])->name('pedido.upadate.confirmacion');
 
+    //presupuesto
+    Route::get('/presupuestos',action: [PresupuestoController::class, 'Index'])->name('presupuesto.index');
+    Route::post('/crearPresupuesto',[PresupuestoController::class, 'store' ])->name('presupuesto.store');
+    Route::put('/editarPresupuesto/{id}',[PresupuestoController::class, 'update' ])->name('presupuesto.update');
+    Route::post('/deletePresupuestos',[PresupuestoController::class, 'destroy' ])->name('presupuesto.delete.varios');
+    
+    //garantias
+    Route::get('/garantias',action: [GarantiaController::class, 'Index'])->name('garantia.index');
+    Route::post('/crearGarantia',[GarantiaController::class, 'store' ])->name('garantia.store');
+    Route::put('/editarGarantia/{id}',[GarantiaController::class, 'update' ])->name('garantia.update');
+    Route::post('/editarGarantiaPdf/{id}',[GarantiaController::class, 'updatePdf' ])->name('garantia.update.pdf');
+    Route::post('/editarGarantiaImg/{id}',[GarantiaController::class, 'updateImg' ])->name('garantia.update.img');
+
+    Route::middleware(['auth']) // opcional: protege el acceso
+        ->get('/media/garantias/{tipo}/{filename}', [GarantiaController::class, 'show'])
+        ->whereIn('tipo', ['pdfs','images'])              // limita las carpetas válidas
+        ->where('filename', '[A-Za-z0-9._-]+')              // evita slashes
+        ->name('garantias.media');
 
 
 

@@ -61,7 +61,7 @@ class PedidoController extends Controller
         try {
             $validated = $request->validate([
                 'proveedor' => 'required|string|max:255',
-                'telefono_cliente' => 'required|string|max:10',
+                'telefono_cliente' => 'required|numeric|digits_between:9,10',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencias' => 'nullable|array',
                 'precio_producto' => 'required|numeric|min:0',
@@ -70,7 +70,7 @@ class PedidoController extends Controller
 
             
             Pedido::create($validated);
-            return redirect()->back()->with('success', 'Pedido creado correctamente.');
+            return redirect()->back()->with('successToast', 'Pedido creado correctamente.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
@@ -92,34 +92,25 @@ class PedidoController extends Controller
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
+     /**
+     * Update the specified confirmation status in storage.
      */
-    public function edit(Pedido $pedido)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request,$id)
+    public function updateConfirmacion(Request $request, $id)
     {
         //
         try {
 
             $validated = $request->validate([
                 'id' => 'required',
-                'proveedor' => 'required|string|max:255',
-                'telefono_cliente' => 'required|string|max:10',
-                'nombre_cliente' => 'required|string|max:255',
-                'referencias' => 'nullable|array',
-                'precio_producto' => 'required|numeric|min:0',
-                'paga_senial' => 'required|numeric|min:0',
+                'estado' => 'required'
             ]);
+            
+            $pedidoNew = [
+                'confirmado' => $validated['estado'] == 0 ? 1 : 0,
+            ];
 
-            Pedido::where('id', $validated['id'])->update($validated);
-            return redirect()->back()->with('success', 'Pedido modificado correctamente.');
+            Pedido::where('id', $validated['id'])->update($pedidoNew);
+            return redirect()->back()->with('successConfirmacion', 'Estado cambiado correctamente.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
         } catch (\Illuminate\Database\QueryException $e) {
@@ -132,13 +123,44 @@ class PedidoController extends Controller
     }
 
     /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request,$id)
+    {
+        //
+        try {
+            $validated = $request->validate([
+                'id' => 'required',
+                'proveedor' => 'required|string|max:255',
+                'telefono_cliente' => 'required|numeric|digits_between:9,10',
+                'nombre_cliente' => 'required|string|max:255',
+                'referencias' => 'nullable|array',
+                'precio_producto' => 'required|numeric|min:0',
+                'paga_senial' => 'required|numeric|min:0',
+            ]);
+
+            Pedido::where('id', $validated['id'])->update($validated);
+            return redirect()->back()->with('successToast', 'Pedido modificado correctamente.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy($id)
     {
         try {
             Pedido::destroy($id);
-            return redirect()->back()->with('success', 'Pedido eliminado con éxito.');
+            return redirect()->back()->with('successToast', 'Pedido eliminado con éxito.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
         } catch (\Illuminate\Database\QueryException $e) {

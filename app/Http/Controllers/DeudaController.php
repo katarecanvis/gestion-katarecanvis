@@ -51,7 +51,7 @@ class DeudaController extends Controller
                 'nombre_cliente' => 'required|string|max:255',
                 'cantidad_inicial' => 'required|numeric|min:0',
                 'cantidad_actual' => 'required|numeric|min:0',
-                'telefono' => 'required|string|max:10',
+                'telefono' => 'required|numeric|digits_between:9,10',
                 'estado_deuda' => 'required|string|in:activa,pendiente,vencida,saldada',
                 'productos' => 'nullable|array',
                 'descripcion' => 'nullable|string',
@@ -61,7 +61,7 @@ class DeudaController extends Controller
             $validated['fecha_creacion'] = date('Y-m-d');
             Deuda::create($validated);
 
-            return redirect()->back()->with('success', 'Deuda registrada correctamente.');
+            return redirect()->back()->with('successToast', 'Deuda registrada correctamente.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
@@ -104,7 +104,7 @@ class DeudaController extends Controller
                 'nombre_cliente' => 'required|string|max:255',
                 'cantidad_inicial' => 'required|numeric|min:0',
                 'cantidad_actual' => 'required|numeric|min:0',
-                'telefono' => 'required|string|max:10',
+                'telefono' => 'required|numeric|digits_between:9,10',
                 'estado_deuda' => 'required|string|in:activa,pendiente,vencida,saldada',
                 'productos' => 'nullable|array',
                 'descripcion' => 'nullable|string',
@@ -112,7 +112,7 @@ class DeudaController extends Controller
 
 
             Deuda::where('id', $validated['id'])->update($validated);
-            return redirect()->back()->with('success', 'Deuda modificada correctamente.');
+            return redirect()->back()->with('successToast', 'Deuda modificada correctamente.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e; // deja que Laravel/Inertia lo manejen
