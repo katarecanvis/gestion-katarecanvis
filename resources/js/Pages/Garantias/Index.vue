@@ -65,16 +65,6 @@ const tableHeaders = [
 ];
 
 
-// $table->string('proveedor');
-//             $table->string('');
-//             $table->string('');
-//             $table->string('')->nullable();
-//             $table->string('')->nullable();
-//             $table->string('')->comment('[pendiente-completada-rechazada]');
-
-
-
-
 /* CREAR PRESUPUESTO SECTION */
 const formCrearGarantia = reactive({
     proveedor : '' ,

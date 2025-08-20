@@ -72,20 +72,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/editarDeuda/{id}',[DeudaController::class, 'update' ])->name('deuda.update');
 
     //pediudos
-    Route::get('/pedidos',action: [PedidoController::class, 'Index'])->name('pedidos.index');
+    Route::get('/pedidos', [PedidoController::class, 'Index'])->name('pedidos.index');
     Route::post('/crearPedido',[PedidoController::class, 'store' ])->name('pedido.store');
     Route::post('/editarPedido/{id}',[PedidoController::class, 'update' ])->name('pedido.update');
     Route::post('/eliminarPedido/{id}',[PedidoController::class, 'destroy' ])->name('pedido.delete');
     Route::put('/updateConfirmacion/{id}',[PedidoController::class, 'updateConfirmacion' ])->name('pedido.upadate.confirmacion');
+    
+    Route::get('/pedidos/rangeSearch', [PedidoController::class, 'rangeSearch'])->name('pedidos.rangeSearch');
+    Route::post('/pedidos/rangeSearch', [PedidoController::class, 'rangeSearchPost'])->name('pedidos.rangeSearch.post');
+    Route::get('/pedidos/rangeSearchResult', [PedidoController::class, 'rangeSearchResult'])->name('pedidos.rangeSearch.result');
+
+
 
     //presupuesto
-    Route::get('/presupuestos',action: [PresupuestoController::class, 'Index'])->name('presupuesto.index');
+    Route::get('/presupuestos', [PresupuestoController::class, 'Index'])->name('presupuesto.index');
     Route::post('/crearPresupuesto',[PresupuestoController::class, 'store' ])->name('presupuesto.store');
     Route::put('/editarPresupuesto/{id}',[PresupuestoController::class, 'update' ])->name('presupuesto.update');
     Route::post('/deletePresupuestos',[PresupuestoController::class, 'destroy' ])->name('presupuesto.delete.varios');
     
     //garantias
-    Route::get('/garantias',action: [GarantiaController::class, 'Index'])->name('garantia.index');
+    Route::get('/garantias', [GarantiaController::class, 'Index'])->name('garantia.index');
     Route::post('/crearGarantia',[GarantiaController::class, 'store' ])->name('garantia.store');
     Route::put('/editarGarantia/{id}',[GarantiaController::class, 'update' ])->name('garantia.update');
     Route::post('/editarGarantiaPdf/{id}',[GarantiaController::class, 'updatePdf' ])->name('garantia.update.pdf');

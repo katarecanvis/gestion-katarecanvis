@@ -158,7 +158,6 @@ class GarantiaController extends Controller
                 'estado_garantia' => 'required|string|in:pendiente,completada,rechazada',
             ]);
 
-            
             Garantia::where('id',$id)->update($validated);
             return redirect()->back()->with('successToast', 'Garantia actualizada correctamente.');
 

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('telefono_cliente');
             $table->string('nombre_cliente');
             $table->json('referencias')->nullable();
-            $table->integer('precio_producto');
+            $table->integer('precio_final');
             $table->integer('paga_senial');
             $table->boolean('confirmado')->nullable()->default(false);
             $table->timestamps();

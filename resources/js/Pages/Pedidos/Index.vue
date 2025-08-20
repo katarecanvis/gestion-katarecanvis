@@ -1,14 +1,14 @@
 <script setup>
-import { ref, computed, reactive } from 'vue';
+import { ref, computed, reactive, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 // donde uses la notificación
 import Swal from 'sweetalert2'
 import 'sweetalert2/dist/sweetalert2.min.css'
-
 import {
     HomeIcon,
     ArrowLeftIcon,
+    CalendarDaysIcon,
 } from '@heroicons/vue/24/outline'
 
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
@@ -39,14 +39,21 @@ const EstadoshowModalEditar  = ref(false)
 // Datos de ejemplo para vales de crédito
 const pedidosData = computed(() => page.props?.pedidosData ?? []);
 
+const pedidosFiltrados = computed(() => {
+  return pedidosData.value.map(pedido => ({
+    ...pedido,
+    referencias_search: pedido.referencias?.map(r => r.nombre).join(' ') ?? ''
+  }));
+});
 // Configuración de la tabla
 const tableHeaders = [
     { text: 'ID', value: 'id', sortable: true },
     { text: 'Proveedor', value: 'proveedor', sortable: true },
     { text: 'Teléfono Cliente', value: 'telefono_cliente', sortable: true },
     { text: 'Nombre Cliente', value: 'nombre_cliente', sortable: true },
-    { text: 'Precio Producto', value: 'precio_producto', sortable: true },
+    { text: 'Precio Producto', value: 'precio_final', sortable: true },
     { text: 'Paga Señal', value: 'paga_senial', sortable: true },
+    { text: 'Fecha registro', value: 'created_at', sortable: true },
     { text: 'Referencias', value: 'referencias', sortable: true },
     { text: 'Confirmado', value: 'confirmado', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
@@ -61,7 +68,7 @@ const formEditarPedido = reactive({
     telefono_cliente: '' ,
     nombre_cliente: '' ,
     referencias: [] ,
-    precio_producto: '' ,
+    precio_final: '' ,
     paga_senial: '' ,
 })
 
@@ -71,27 +78,38 @@ function  showModalEditar(item) {
     formEditarPedido.proveedor = item.proveedor
     formEditarPedido.telefono_cliente = item.telefono_cliente
     formEditarPedido.nombre_cliente = item.nombre_cliente
-    formEditarPedido.referencias = item.referencias
-    formEditarPedido.precio_producto =  centsToEuros(item.precio_producto)
+    formEditarPedido.referencias = item.referencias.map(ref => ({
+        ...ref,
+        precio: centsToEuros(ref.precio) // Convertir precios a euros al cargar
+    }))
+    formEditarPedido.precio_final =  centsToEuros(item.precio_final)
     formEditarPedido.paga_senial = centsToEuros(item.paga_senial)
     formEditarPedido.confirmado = item.confirmado
+
+    calcularPrecioFinalEditar();
 
 }
 
 function addReferenciaEditar() {
-    formEditarPedido.referencias.push({});
+    formEditarPedido.referencias.push({ cantidad: 1, precio: '0.00' });
+    calcularPrecioFinalEditar();
 }
 
 function removeProductoEditar(index){
     formEditarPedido.referencias.splice(index, 1);
+    calcularPrecioFinalEditar();
 }
 
 //editar
 function sendFormEditarPedido(){
     const payload = {
         ...formEditarPedido,
-        precio_producto: eurosToCents(formEditarPedido.precio_producto),
+        precio_final: eurosToCents(formEditarPedido.precio_final),
         paga_senial: eurosToCents(formEditarPedido.paga_senial),
+        referencias: formEditarPedido.referencias.map(ref => ({
+            ...ref,
+            precio: eurosToCents(ref.precio) // Convertir precios a centavos antes de enviar
+        }))
     };
 
     // console.log(payload)    
@@ -127,6 +145,25 @@ function sendFormEditarPedido(){
     });
 }
 
+function calcularPrecioFinalEditar(){
+    let totalPrecioFinal = 0;
+    formEditarPedido.referencias.forEach(referencia => {
+        const precio = parseFloat(referencia.precio || 0);
+        const cantidad = parseInt(referencia.cantidad || 1);
+        totalPrecioFinal += (precio * cantidad);
+    });
+    formEditarPedido.precio_final = totalPrecioFinal.toFixed(2);
+}
+
+//watch para recalcular el precio final
+watch(
+    () => formEditarPedido.referencias,
+    (newReferencias) => {
+        calcularPrecioFinalEditar();
+    },
+    { deep: true }
+);
+
 
 //<------END EDITAR VALE VALUES----->
 
@@ -138,7 +175,7 @@ const formVerReferencias = reactive({
     telefono_cliente: '' ,
     nombre_cliente: '' ,
     referencias: [] ,
-    precio_producto: '' ,
+    precio_final: '' ,
     paga_senial: '' ,
 })
 
@@ -149,7 +186,7 @@ function modalShowReferencias(item){
     formVerReferencias.telefono_cliente = item.telefono_cliente;
     formVerReferencias.nombre_cliente = item.nombre_cliente;
     formVerReferencias.referencias = item.referencias;
-    formVerReferencias.precio_producto = item.precio_producto;
+    formVerReferencias.precio_final = item.precio_final;
     formVerReferencias.paga_senial = item.paga_senial;
 }
 //<------END MOSTRAR PRODUCTS VALUES ----->
@@ -162,7 +199,7 @@ const formCreatePedido = reactive({
     telefono_cliente: '' ,
     nombre_cliente: '' ,
     referencias: [] ,
-    precio_producto: '' ,
+    precio_final: '' ,
     paga_senial: '' ,
 })
 
@@ -187,12 +224,20 @@ function centsToEuros(value){
     return (value / 100).toFixed(2);
 }
 
-
+function calcularPrecioFinalCrear(){
+    let totalPrecioFinal = 0;
+    formCreatePedido.referencias.forEach(referencia => {
+        const precio = parseFloat(referencia.precio || 0);
+        const cantidad = parseInt(referencia.cantidad || 1);
+        totalPrecioFinal += (precio * cantidad);
+    });
+    formCreatePedido.precio_final = totalPrecioFinal.toFixed(2);
+}
 //crear
 function sendFormCrearPedido(){
     const payload = {
         ...formCreatePedido,
-        precio_producto: eurosToCents(formCreatePedido.precio_producto),
+        precio_final: eurosToCents(formCreatePedido.precio_final),
         paga_senial: eurosToCents(formCreatePedido.paga_senial),
     };
     // console.log(payload)    
@@ -358,10 +403,11 @@ function cambiarEstado(id,estado){
 
                     <hr>
 
-                    <div class="flex justify-between mb-4 py-4">
+                    <div class="flex justify-between pt-4">
                         <button
                             class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-4 rounded inline-flex items-center"
-                            @click="modalCrearPedido = true">
+                            @click="modalCrearPedido = true"
+                        >
                             <span>Crear pedido</span>
                         </button>
 
@@ -369,22 +415,38 @@ function cambiarEstado(id,estado){
                             placeholder="Buscar pedido...  "
                             class="w-[60%] mb-1 border-gray-300 rounded-md shadow-sm focus:border-orange-500 focus:ring-orange-500">
                     </div>
+                    <div class="flex justify-end  pt-2">
+                        <!-- <button
+                            class="bg-cyan-400 hover:bg-cyan-600 text-white font-bold py-2 px-4 rounded inline-flex items-center ">
+                            <span>Buscar por rango de fecha</span>
+                            <component :is="CalendarDaysIcon" class="s w-6 ml-2 text-white " />
+                        </button> -->
+
+                        <Link 
+                            :href="route('pedidos.rangeSearch')"
+                            class="bg-cyan-400 hover:bg-cyan-600 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md"
+                        >
+                            <span>Buscar por rango de fecha</span>
+                            <component :is="CalendarDaysIcon" class="w-5 h-5 ml-2 text-white" />
+                        </Link>
+                        
+                    </div>
 
                     <div class="pb-10">
                         <!-- show-index -->
                         <EasyDataTable 
                             class="space-y-4 my-11"
                             :headers="tableHeaders" 
-                            :items="pedidosData"
-                            :search-field="['proveedor','nombre_cliente','telefono_cliente']" 
+                            :items="pedidosFiltrados"
+                            :search-field="['proveedor','nombre_cliente','telefono_cliente','referencias_search']"
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                             :loading="false"
                             table-class-name="customize-table"  
                             alternating
                         >
-                            <template #item-precio_producto="item">
-                                <span class="font-semibold text-emerald-600">{{ (item.precio_producto / 100).toFixed(2)}}€</span>
+                            <template #item-precio_final="item">
+                                <span class="font-semibold text-emerald-600">{{ (item.precio_final / 100).toFixed(2)}}€</span>
                             </template>
 
                             <template #item-paga_senial="item">
@@ -392,10 +454,9 @@ function cambiarEstado(id,estado){
                             </template>
 
                             <template #item-created_at="item">
-                                {{ new Date(item.fecha_creacion).toLocaleDateString('es-ES') }}
+                                {{ new Date(item.created_at).toLocaleDateString('es-ES') }}
                             </template>
                         
-
                             <template #item-confirmado="item">
                                 <td class="w-32">
                                     
@@ -412,6 +473,7 @@ function cambiarEstado(id,estado){
 
                                 </td>
                             </template>
+
                             <template #item-referencias="item">
                                 <td class="w-32">
                                     
@@ -478,7 +540,7 @@ function cambiarEstado(id,estado){
                     </div>
                 </div>
                 
-                <!-- modal editar deuda -->
+                <!-- modal editar pedido -->
                 <div v-if="EstadoshowModalEditar" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
                     role="dialog" aria-modal="true">
                     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
@@ -523,11 +585,11 @@ function cambiarEstado(id,estado){
                                                     <div v-if="erroresEditarPedido.nombre_cliente" class="text-red-500 text-xs italic">{{erroresEditarPedido.nombre_cliente }}</div>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="precio_producto"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Precio Producto:</label>
-                                                    <input type="text" id="precio_producto" v-model="formEditarPedido.precio_producto"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="erroresEditarPedido.precio_producto" class="text-red-500 text-xs italic">{{erroresEditarPedido.precio_producto }}</div>
+                                                    <label for="precio_final"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Precio final:</label>
+                                                    <input type="text" id="precio_final" v-model="formEditarPedido.precio_final" readonly 
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-200 leading-tight focus:outline-none focus:shadow-outline">
+                                                    <div v-if="erroresEditarPedido.precio_final"  class="text-red-500 text-xs italic">{{erroresEditarPedido.precio_final }}</div>
                                                 </div>
                                                 <div class="mb-4">
                                                     <label for="paga_senial"
@@ -537,6 +599,7 @@ function cambiarEstado(id,estado){
                                                     <div v-if="erroresEditarPedido.paga_senial" class="text-red-500 text-xs italic">{{erroresEditarPedido.paga_senial }}</div>
                                                 </div>
                                             </div>
+                                            <div v-if="erroresEditarPedido.ref_vacias" class="text-red-500 text-md">{{erroresEditarPedido.ref_vacias }}</div>
 
                                             <!-- Productos dinámicos -->
                                             <div class="mt-6">
@@ -548,21 +611,28 @@ function cambiarEstado(id,estado){
                                                 </div>
 
                                                 <div class="space-y-2">
-                                                    <div v-for="(p, index) in formEditarPedido.referencias" :key="index" class="grid grid-cols-1 md:grid-cols-3 gap-2 items-end">
+                                                    <div v-for="(p, index) in formEditarPedido.referencias" :key="index" class="grid grid-cols-1 md:grid-cols-[10%_30%_30%_25%] gap-2 items-end">
                                                         <div>
                                                             <label class="block text-xs text-gray-600">Cantidad</label>
-                                                            <input type="number" min="1" v-model.number="p.cantidad" class="w-full border rounded px-2 py-1 text-sm" />
+                                                            <input type="number" min="1" v-model.number="p.cantidad" @input="calcularPrecioFinalEditar" class="w-full border rounded px-2 py-1 text-sm" />
                                                         </div>
                                                         <div class="md:col-span-1">
-                                                            <label class="block text-xs text-gray-600">Nombre</label>
+                                                            <label class="block text-xs text-gray-600">Referencia</label>
                                                             <input type="text" v-model="p.nombre" class="w-full border rounded px-2 py-1 text-sm" />
                                                         </div>
                                                         <div class="md:col-span-1">
                                                             <label class="block text-xs text-gray-600">Descripción</label>
                                                             <input type="text" v-model="p.descripcion" class="w-full border rounded px-2 py-1 text-sm" />
                                                         </div>
+                                                        <div class="md:col-span-1">
+                                                            <div v-if="erroresEditarPedido[`referencias.${index}.precio`]" class="text-red-500 text-xs italic">
+                                                                {{ erroresEditarPedido[`referencias.${index}.precio`] }}
+                                                            </div>
+                                                            <label class="block text-xs text-gray-600">Precio</label>
+                                                            <input type="number" step="0.01" v-model.number="p.precio" @input="calcularPrecioFinalEditar" class="w-full border rounded px-2 py-1 text-sm" />
+                                                        </div>
                                                         
-                                                        <div class="md:col-span-3 flex justify-end gap-2">
+                                                        <div class="md:col-span-4 flex justify-end gap-2">
                                                             <button type="button" @click="removeProductoEditar(index)" class="text-red-600 text-xs font-semibold px-3 py-1 border rounded hover:bg-red-50">Quitar</button>
                                                         </div>
                                                     </div>
@@ -701,11 +771,11 @@ function cambiarEstado(id,estado){
                                                     <div v-if="errores.nombre_cliente" class="text-red-500 text-xs italic">{{errores.nombre_cliente }}</div>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="precio_producto"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Precio Producto:</label>
-                                                    <input type="text" id="precio_producto" v-model="formCreatePedido.precio_producto"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.precio_producto" class="text-red-500 text-xs italic">{{errores.precio_producto }}</div>
+                                                    <label for="precio_final"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Precio final:</label>
+                                                    <input type="text" id="precio_final" v-model="formCreatePedido.precio_final"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-200 leading-tight focus:outline-none focus:shadow-outline">
+                                                    <div v-if="errores.precio_final" class="text-red-500 text-xs italic">{{errores.precio_final }}</div>
                                                 </div>
                                                 <div class="mb-4">
                                                     <label for="paga_senial"
@@ -715,6 +785,7 @@ function cambiarEstado(id,estado){
                                                     <div v-if="errores.paga_senial" class="text-red-500 text-xs italic">{{errores.paga_senial }}</div>
                                                 </div>
                                             </div>
+                                            <div v-if="errores.ref_vacias" class="text-red-500 text-md">{{errores.ref_vacias }}</div>
 
                                             <!-- Productos dinámicos -->
                                             <div class="mt-6">
@@ -729,22 +800,30 @@ function cambiarEstado(id,estado){
                                                     <div v-for="(p, index) in formCreatePedido.referencias" :key="index" class="grid grid-cols-1 md:grid-cols-3 gap-2 items-end">
                                                         <div>
                                                             <label class="block text-xs text-gray-600">Cantidad</label>
-                                                            <input type="number" min="1" v-model.number="p.cantidad" class="w-full border rounded px-2 py-1 text-sm" />
+                                                            <input type="number" min="1" v-model.number="p.cantidad" @input="calcularPrecioFinalCrear" class="w-full border rounded px-2 py-1 text-sm" />
                                                         </div>
                                                         <div class="md:col-span-1">
-                                                            <label class="block text-xs text-gray-600">Nombre</label>
+                                                            <label class="block text-xs text-gray-600">Referencia</label>
                                                             <input type="text" v-model="p.nombre" class="w-full border rounded px-2 py-1 text-sm" />
                                                         </div>
                                                         <div class="md:col-span-1">
                                                             <label class="block text-xs text-gray-600">Descripción</label>
                                                             <input type="text" v-model="p.descripcion" class="w-full border rounded px-2 py-1 text-sm" />
                                                         </div>
+                                                        <div class="md:col-span-1">
+                                                            <div v-if="errores[`referencias.${index}.precio`]" class="text-red-500 text-xs italic">
+                                                                {{ errores[`referencias.${index}.precio`] }}
+                                                            </div>
+                                                            <label class="block text-xs text-gray-600">Precio</label>
+                                                            <input type="number" step="0.01" v-model.number="p.precio" @input="calcularPrecioFinalCrear" class="w-full border rounded px-2 py-1 text-sm" />
+                                                        </div>
                                                         
-                                                        <div class="md:col-span-3 flex justify-end gap-2">
+                                                        <div class="md:col-span-4 flex justify-end gap-2">
                                                             <button type="button" @click="removeProducto(index)" class="text-red-600 text-xs font-semibold px-3 py-1 border rounded hover:bg-red-50">Quitar</button>
                                                         </div>
                                                     </div>
                                                 </div>
+                                               
 
                                                 <!-- Totales -->
                                                 <!-- <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">

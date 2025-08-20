@@ -30,15 +30,17 @@ class PedidoFactory extends Factory
                     'nombre' => $faker->sentence(6),
                     'descripcion' => $faker->sentence(25),
                     'cantidad' => $faker->numberBetween(1, 10),
+                    'precio' => $faker->numberBetween(2500,  5000),
                 ],
                 [
                     'nombre' => $faker->sentence(6),
                     'descripcion' => $faker->sentence(25),
                     'cantidad' => $faker->numberBetween(1, 10),
+                    'precio' => $faker->numberBetween(2500,  5000),
                 ],
             ],
-            'precio_producto' => $faker->numberBetween(50000, 100000),
-            'paga_senial' => $faker->numberBetween(25000, int2: 50000),
+            'precio_final' => $faker->numberBetween(50000, 100000),
+            'paga_senial' => $faker->numberBetween(25000,  50000),
             'confirmado' => $faker->boolean(),
         ];
     }

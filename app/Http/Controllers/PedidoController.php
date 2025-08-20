@@ -8,50 +8,114 @@ use Inertia\Inertia;
 
 class PedidoController extends Controller
 {
+    protected $proovedoresArray = [
+        "Docnet",
+        "Partslink24",
+        "Recambio Fácil",
+        "Recalvi",
+        "Davasa",
+        "AJS Parts",
+        "Motul",
+        "Taros Trade",
+        "Autostar",
+        "Redd",
+        "Top Recambios",
+        "Comercial Rojas",
+        "RealOEM",
+        "Pool Line",
+        "Fare-auto",
+        "Infiniauto",
+        "Ütsch",
+        "Indecoauto",
+        "Ainde",
+        "Tyre24",
+        "Febest Ibérica",
+        "Grupo Soledad",
+        "MSMC",
+        "EA Alliance",
+    ];
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
-        $proovedoresArray = [
-            "Docnet",
-            "Partslink24",
-            "Recambio Fácil",
-            "Recalvi",
-            "Davasa",
-            "AJS Parts",
-            "Motul",
-            "Taros Trade",
-            "Autostar",
-            "Redd",
-            "Top Recambios",
-            "Comercial Rojas",
-            "RealOEM",
-            "Pool Line",
-            "Fare-auto",
-            "Infiniauto",
-            "Ütsch",
-            "Indecoauto",
-            "Ainde",
-            "Tyre24",
-            "Febest Ibérica",
-            "Grupo Soledad",
-            "MSMC",
-            "EA Alliance",
-        ];
+       
         
-        return Inertia::render('Pedidos/Index', ['pedidosData' => Pedido::orderBy('id', 'desc')->get(),'proveedores' => $proovedoresArray]);
+        $pedidosData = Pedido::where('created_at', '>=', now()->subMonth())
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return Inertia::render('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
 
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function rangeSearch()
     {
-        //
+        $pedidosData = Pedido::where('created_at', '>=', now()->subMonth())
+        ->orderBy('id', 'desc')
+        ->get();
+
+        return Inertia::render('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
     }
+
+    
+    public function rangeSearchPost(Request $request)
+    {
+        try {
+
+            $validated = $request->validate([
+                'desde' => 'required|date',
+                'hasta' => 'required|date',
+            ]);
+            
+            return redirect()
+            ->route('pedidos.rangeSearch.result', $validated) // pasa ?desde=...&hasta=...
+            ->with('successToast', 'Mostrando resultado.');
+
+            
+            // $pedidosData = Pedido::whereBetween('created_at', [$request->desde, $request->hasta])
+            // ->orderBy('id', 'desc')
+            // ->get();
+            
+            // return redirect()->back()->with(['successToast' => 'Mostrando resultado.', 'pedidosData' => $pedidosData]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
+
+
+    }
+
+    public function rangeSearchResult(Request $request)
+    {
+
+        $request->validate([
+            'desde' => 'required|date',
+            'hasta' => 'required|date',
+        ]);
+
+        $pedidosData = Pedido::whereBetween('created_at', [$request->desde, $request->hasta])
+        ->orderBy('id', 'desc')
+        ->get();
+
+        return Inertia::render('Pedidos/RangeSearch', [
+            'pedidosData'   => $pedidosData,
+            'successToast'  => session('successToast'),
+            'proveedores' => $this->proovedoresArray
+        ]);
+        // return Inertia::render('Pedidos/RangeSearch', ['proveedores' => $this->proovedoresArray]);
+    }
+
 
     /**
      * Store a newly created resource in storage.
@@ -59,16 +123,35 @@ class PedidoController extends Controller
     public function store(Request $request)
     {
         try {
+
             $validated = $request->validate([
                 'proveedor' => 'required|string|max:255',
                 'telefono_cliente' => 'required|numeric|digits_between:9,10',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencias' => 'nullable|array',
-                'precio_producto' => 'required|numeric|min:0',
+                'precio_final' => 'required|numeric|min:0',
                 'paga_senial' => 'required|numeric|min:0',
             ]);
-
             
+            //validar referencias['array'] que no esté vacia, no puede crear un pedido sin referencias
+            if(empty($validated['referencias'])){
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'ref_vacias' => 'Las referencias no pueden estar vacias.',
+                ]);
+            }
+
+            //validar referencias.precio que sea obligatorio
+            if (isset($validated['referencias'])) {
+                foreach ($validated['referencias'] as $key => $value) {
+                    if (!isset($value['precio']) || !is_numeric($value['precio']) || $value['precio'] <= 0) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'referencias.' . $key . '.precio' => 'El precio debe ser un número positivo mayor que cero.',
+                        ]);
+                    }
+                }
+            }
+            
+
             Pedido::create($validated);
             return redirect()->back()->with('successToast', 'Pedido creado correctamente.');
 
@@ -84,13 +167,7 @@ class PedidoController extends Controller
 
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Pedido $pedido)
-    {
-        //
-    }
+   
 
      /**
      * Update the specified confirmation status in storage.
@@ -135,10 +212,29 @@ class PedidoController extends Controller
                 'telefono_cliente' => 'required|numeric|digits_between:9,10',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencias' => 'nullable|array',
-                'precio_producto' => 'required|numeric|min:0',
+                'precio_final' => 'required|numeric|min:0',
                 'paga_senial' => 'required|numeric|min:0',
             ]);
 
+            //validar referencias['array'] que no esté vacia, no puede crear un pedido sin referencias
+            if(empty($validated['referencias'])){
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'ref_vacias' => 'Las referencias no pueden estar vacias.',
+                ]);
+            }
+
+            //validar referencias.precio que sea obligatorio
+            if (isset($validated['referencias'])) {
+                foreach ($validated['referencias'] as $key => $value) {
+                    if (!isset($value['precio']) || !is_numeric($value['precio']) || $value['precio'] <= 0) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'referencias.' . $key . '.precio' => 'El precio debe ser un número positivo mayor que cero.',
+                        ]);
+                    }
+                }
+            }
+
+            // dd($validated);
             Pedido::where('id', $validated['id'])->update($validated);
             return redirect()->back()->with('successToast', 'Pedido modificado correctamente.');
         } catch (\Illuminate\Validation\ValidationException $e) {
