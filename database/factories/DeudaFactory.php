@@ -64,6 +64,7 @@ class DeudaFactory extends Factory
             'estado_deuda' => $estado,
             'productos' => $productos,
             'descripcion' => $faker->optional()->sentence(),
+            'created_at' => $faker->dateTimeBetween('2025-01-01', '2025-12-31')->format('Y-m-d H:i:s'),
         ];
     }
 }

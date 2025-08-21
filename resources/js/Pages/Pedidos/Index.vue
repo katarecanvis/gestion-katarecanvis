@@ -54,6 +54,7 @@ const tableHeaders = [
     { text: 'Precio Producto', value: 'precio_final', sortable: true },
     { text: 'Paga Señal', value: 'paga_senial', sortable: true },
     { text: 'Fecha registro', value: 'created_at', sortable: true },
+    { text: 'Registrado por', value: 'usuario_registra', sortable: true },
     { text: 'Referencias', value: 'referencias', sortable: true },
     { text: 'Confirmado', value: 'confirmado', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
@@ -112,12 +113,17 @@ function sendFormEditarPedido(){
         }))
     };
 
+    // const ref_en_cents = payload.referencias;
+    // ref_en_cents.forEach((referencia) => {
+    //     referencia.precio = eurosToCents(referencia.precio)
+    // });
+    // payload.referencias = ref_en_cents;
+
     // console.log(payload)    
     router.post(route('pedido.update', payload.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
 
-            console.log(mensajeExitoToast.value)
             Swal.fire({
                 toast: true,
                 position: 'top-end',   // esquina superior derecha
@@ -239,7 +245,19 @@ function sendFormCrearPedido(){
         ...formCreatePedido,
         precio_final: eurosToCents(formCreatePedido.precio_final),
         paga_senial: eurosToCents(formCreatePedido.paga_senial),
+        referencias: formCreatePedido.referencias.map(ref => ({
+            ...ref,
+            precio: eurosToCents(ref.precio) // Convertir precios a centavos antes de enviar
+        }))
     };
+    
+
+    // const ref_en_cents = payload.referencias;
+    // ref_en_cents.forEach((referencia) => {
+    //     referencia.precio = eurosToCents(referencia.precio)
+    // });
+    // payload.referencias = ref_en_cents;
+
     // console.log(payload)    
     router.post(route('pedido.store'), payload, {
         onSuccess: () => {
@@ -402,35 +420,43 @@ function cambiarEstado(id,estado){
                     </div>
 
                     <hr>
-
-                    <div class="flex justify-between pt-4">
+                    <div class="flex justify-between items-center pt-2">
+                        <!-- Botón Crear pedido a la izquierda -->
                         <button
-                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-4 rounded inline-flex items-center"
+                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-3 px-4 rounded inline-flex items-center"
                             @click="modalCrearPedido = true"
                         >
                             <span>Crear pedido</span>
                         </button>
+                        
+                        <!-- Links a la derecha -->
+                        <div class="flex space-x-2">
+                            <Link 
+                                :href="route('pedidos.confirmados.index')"
+                                class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md"
+                            >
+                                <span>Pedidos confirmados</span>
+                                <svg class="ml-2 h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </Link>
+
+                            <Link 
+                                :href="route('pedidos.rangeSearch')"
+                                class="bg-cyan-400 hover:bg-cyan-600 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md"
+                            >
+                                <span>Buscar por rango de fecha</span>
+                                <component :is="CalendarDaysIcon" class="w-5 h-5 ml-2 text-white" />
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-4">
+                       
 
                         <input type="text" v-model="searchQuery"
                             placeholder="Buscar pedido...  "
                             class="w-[60%] mb-1 border-gray-300 rounded-md shadow-sm focus:border-orange-500 focus:ring-orange-500">
                     </div>
-                    <div class="flex justify-end  pt-2">
-                        <!-- <button
-                            class="bg-cyan-400 hover:bg-cyan-600 text-white font-bold py-2 px-4 rounded inline-flex items-center ">
-                            <span>Buscar por rango de fecha</span>
-                            <component :is="CalendarDaysIcon" class="s w-6 ml-2 text-white " />
-                        </button> -->
-
-                        <Link 
-                            :href="route('pedidos.rangeSearch')"
-                            class="bg-cyan-400 hover:bg-cyan-600 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md"
-                        >
-                            <span>Buscar por rango de fecha</span>
-                            <component :is="CalendarDaysIcon" class="w-5 h-5 ml-2 text-white" />
-                        </Link>
-                        
-                    </div>
+                   
 
                     <div class="pb-10">
                         <!-- show-index -->
@@ -587,7 +613,7 @@ function cambiarEstado(id,estado){
                                                 <div class="mb-4">
                                                     <label for="precio_final"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Precio final:</label>
-                                                    <input type="text" id="precio_final" v-model="formEditarPedido.precio_final" readonly 
+                                                    <input type="text" id="precio_final" readonly  v-model="formEditarPedido.precio_final"  
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-200 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="erroresEditarPedido.precio_final"  class="text-red-500 text-xs italic">{{erroresEditarPedido.precio_final }}</div>
                                                 </div>
@@ -773,7 +799,7 @@ function cambiarEstado(id,estado){
                                                 <div class="mb-4">
                                                     <label for="precio_final"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Precio final:</label>
-                                                    <input type="text" id="precio_final" v-model="formCreatePedido.precio_final"
+                                                    <input type="text" id="precio_final" readonly v-model="formCreatePedido.precio_final"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-200 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="errores.precio_final" class="text-red-500 text-xs italic">{{errores.precio_final }}</div>
                                                 </div>

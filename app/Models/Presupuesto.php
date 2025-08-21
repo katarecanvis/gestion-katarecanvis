@@ -16,6 +16,8 @@ class Presupuesto extends Model
         'telefono',
         'matricula',
         'referencias',
+        'created_at'
+
     ];
 
     protected $casts = [

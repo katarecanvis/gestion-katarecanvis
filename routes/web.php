@@ -78,9 +78,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/eliminarPedido/{id}',[PedidoController::class, 'destroy' ])->name('pedido.delete');
     Route::put('/updateConfirmacion/{id}',[PedidoController::class, 'updateConfirmacion' ])->name('pedido.upadate.confirmacion');
     
-    Route::get('/pedidos/rangeSearch', [PedidoController::class, 'rangeSearch'])->name('pedidos.rangeSearch');
+    Route::get('/pedidos/rangeSearch', [PedidoController::class, 'rangeSearchIndex'])->name('pedidos.rangeSearch');
     Route::post('/pedidos/rangeSearch', [PedidoController::class, 'rangeSearchPost'])->name('pedidos.rangeSearch.post');
     Route::get('/pedidos/rangeSearchResult', [PedidoController::class, 'rangeSearchResult'])->name('pedidos.rangeSearch.result');
+
+    Route::get('/pedidos/confirmados', [PedidoController::class, 'indexConfirmados'])->name('pedidos.confirmados.index');
+    Route::post('/pedidos/confirmados/rangeSearch', [PedidoController::class, 'ConfirmadosRangeSearchPost'])->name('pedidos.confirmados.rangeSearch.post');
+    Route::get('/pedidos/confirmados/rangeSearchResult', [PedidoController::class, 'ConfirmadosRangeSearchResult'])->name('pedidos.confirmados.rangeSearch.result');
 
 
 

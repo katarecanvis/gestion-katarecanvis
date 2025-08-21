@@ -29,6 +29,7 @@ class ValeFactory extends Factory
             'estado_vale' => $faker->randomElement(['activo', 'usado', 'vencido']),
             'descripcion' => $faker->sentence(),
             'codigo_vale' => $faker->unique()->bothify('???-#######'),
+            'created_at' => $faker->dateTimeBetween('2025-01-01', '2025-12-31')->format('Y-m-d H:i:s'),
         ];
     }
 }

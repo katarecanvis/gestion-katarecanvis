@@ -11,7 +11,8 @@ import {
     ClipboardDocumentCheckIcon,
     DocumentTextIcon,
     ExclamationTriangleIcon,
-    CheckCircleIcon
+    CheckCircleIcon,
+    CurrencyEuroIcon
 } from '@heroicons/vue/24/outline'
 
 //reactive -> para formularios
@@ -60,6 +61,14 @@ const items = [
         action: 'Registrar Pedido',
         link: route('pedidos.index'),
         icon: ClipboardDocumentListIcon
+    },
+{
+        title: 'Gestión de Abonos',
+        description: 'Registra y administra abonos realizados por los clientes',
+        action: 'Registrar Abono',
+        // link: route('abonos.index'),
+        link: '#',
+        icon: CurrencyEuroIcon
     },
 ]
 </script>

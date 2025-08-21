@@ -38,6 +38,8 @@ class PresupuestoFactory extends Factory
             // 'matricula' => $faker->word(),
             'matricula' => strtoupper($faker->bothify('???-####')),
             'referencias' => $referencias,
+            'created_at' => $faker->dateTimeBetween('2025-01-01', '2025-12-31')->format('Y-m-d H:i:s'),
+
         ];
     }
 }

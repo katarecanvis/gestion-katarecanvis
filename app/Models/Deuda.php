@@ -20,6 +20,7 @@ class Deuda extends Model
         'estado_deuda',
         'productos',
         'descripcion',
+        'created_at',
     ];
 
     protected $casts = [

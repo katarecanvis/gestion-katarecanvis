@@ -17,7 +17,8 @@ class Vale extends Model
         'fecha_vencimiento',
         'estado_vale',
         'descripcion',
-        'codigo_vale'
+        'codigo_vale',
+        'created_at'
     ];
 
 }

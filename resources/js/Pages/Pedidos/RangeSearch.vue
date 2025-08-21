@@ -56,12 +56,24 @@ const tableHeaders = [
     { text: 'Precio Producto', value: 'precio_final', sortable: true },
     { text: 'Paga Señal', value: 'paga_senial', sortable: true },
     { text: 'Fecha registro', value: 'created_at', sortable: true },
+    { text: 'Registrado por', value: 'usuario_registra', sortable: true },
     { text: 'Referencias', value: 'referencias', sortable: true },
     { text: 'Confirmado', value: 'confirmado', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];
 
 
+function centsToEuros(value){
+    if (value === null || value === undefined) return 0;
+    return (value / 100).toFixed(2);
+}
+function eurosToCents(value) {
+    if (value === null || value === undefined) return 0;
+    const normalized = String(value).replace(',', '.').trim();
+    const num = parseFloat(normalized);
+    if (Number.isNaN(num)) return 0;
+    return Math.round(num * 100);
+}
 
 //<------EDITAR PEDIDO VALUES----->
 const formEditarPedido = reactive({
@@ -93,7 +105,7 @@ function  showModalEditar(item) {
 }
 
 function addReferenciaEditar() {
-    formEditarPedido.referencias.push({ cantidad: 1, precio: '0.00' });
+    formEditarPedido.referencias.push({ cantidad: 1, precio: '0.00', nombre:'',descripcion: ''  });
     calcularPrecioFinalEditar();
 }
 
@@ -101,6 +113,7 @@ function removeProductoEditar(index){
     formEditarPedido.referencias.splice(index, 1);
     calcularPrecioFinalEditar();
 }
+
 
 //editar
 function sendFormEditarPedido(){
@@ -119,7 +132,6 @@ function sendFormEditarPedido(){
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
 
-            console.log(mensajeExitoToast.value)
             Swal.fire({
                 toast: true,
                 position: 'top-end',   // esquina superior derecha

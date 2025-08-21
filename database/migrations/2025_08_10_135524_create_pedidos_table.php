@@ -20,6 +20,7 @@ return new class extends Migration
             $table->integer('precio_final');
             $table->integer('paga_senial');
             $table->boolean('confirmado')->nullable()->default(false);
+            $table->string('usuario_registra');
             $table->timestamps();
         });
     }

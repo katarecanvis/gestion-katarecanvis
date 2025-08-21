@@ -39,9 +39,12 @@ class PedidoFactory extends Factory
                     'precio' => $faker->numberBetween(2500,  5000),
                 ],
             ],
+            'usuario_registra' => $faker->email(),
             'precio_final' => $faker->numberBetween(50000, 100000),
             'paga_senial' => $faker->numberBetween(25000,  50000),
             'confirmado' => $faker->boolean(),
+            'created_at' => $faker->dateTimeBetween('2025-01-01', '2025-12-31')->format('Y-m-d H:i:s'),
+
         ];
     }
 }

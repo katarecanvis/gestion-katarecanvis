@@ -43,4 +43,13 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    /**
+     * Relación: Un usuario puede registrar muchos pedidos.
+     * El campo local es 'email' (de User) y el campo foráneo en Pedido es 'usuario_registra'.
+     */
+    public function pedidos()
+    {
+        return $this->hasMany(\App\Models\Pedido::class, 'usuario_registra', 'email');
+    }
 }
