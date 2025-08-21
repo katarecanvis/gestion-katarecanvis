@@ -16,9 +16,9 @@ class AbonoController extends Controller
         //
         $abonosData = Abono::orderBy('id', 'desc')
         ->get();
-
         return Inertia::render('Abonos/Index', ['abonosData' => $abonosData]);
 
+        
 
     }
 
