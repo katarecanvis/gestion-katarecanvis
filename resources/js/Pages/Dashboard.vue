@@ -64,10 +64,10 @@ const items = [
     },
 {
         title: 'Gestión de Abonos',
-        description: 'Registra y administra abonos realizados por los clientes',
+        description: 'Registra y administra abonos realizados',
         action: 'Registrar Abono',
-        // link: route('abonos.index'),
-        link: '#',
+        link: route('abonos.index'),
+        // link: '#',
         icon: CurrencyEuroIcon
     },
 ]

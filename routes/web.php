@@ -6,6 +6,7 @@ use App\Http\Controllers\DeudaController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\PresupuestoController;
 use App\Http\Controllers\GarantiaController;
+use App\Http\Controllers\AbonoController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -106,6 +107,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereIn('tipo', ['pdfs','images'])              // limita las carpetas válidas
         ->where('filename', '[A-Za-z0-9._-]+')              // evita slashes
         ->name('garantias.media');
+
+
+    //abonos
+    Route::get('/abonos', [AbonoController::class, 'index'])->name('abonos.index');
 
 
 
