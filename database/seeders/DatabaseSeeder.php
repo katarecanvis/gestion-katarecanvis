@@ -11,6 +11,7 @@ use Database\Seeders\UserSeeder;
 use Database\Seeders\ValeSeeder;
 use Database\Seeders\PresupuestoSeeder;
 use Database\Seeders\GarantiaSeeder;
+use Database\Seeders\AbonoSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -33,6 +34,7 @@ class DatabaseSeeder extends Seeder
             ValeSeeder::class,
             PresupuestoSeeder::class,
             GarantiaSeeder::class,
+            AbonoSeeder::class,
         ]);
     }
 }

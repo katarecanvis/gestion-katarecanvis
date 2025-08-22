@@ -21,13 +21,14 @@ const mensajeExito =  computed(() => page.props.flash?.success);
 const mensajeError =  computed(() => page.props.flash?.error);
 const mensajeExitoToast =  computed(() => page.props.flash?.successToast);
 
+const proveedores =  computed(() => page.props.proveedores);
 
 const errores = ref('');
 const erroresEditarVale = ref('');
 const erroresEditarEstadoVale = ref('');
 
 const searchQuery = ref('')
-const modalCrearVale = ref(false)
+const modalCrearAbono = ref(false)
 const EstadoshowModalEditar = ref(false)
 const EstadoshowModalEliminar = ref(false)
 const EstadoshowModalEstado = ref(false)
@@ -38,17 +39,27 @@ const abonosData = computed(() => page.props?.abonosData ?? []);
 // Configuración de la tabla
 const tableHeaders = [
     { text: 'ID', value: 'id', sortable: true },
-    { text: 'Cliente', value: 'nombre_cliente', sortable: true },
-    { text: 'Telefono', value: 'telefono', sortable: true },
-    { text: 'Cantidad inicial', value: 'cantidad_inicial', sortable: true },
-    { text: 'Cantidad actual', value: 'cantidad_actual', sortable: true },
-    { text: 'Fecha Creación', value: 'fecha_creacion', sortable: true },
-    { text: 'Fecha Vencimiento', value: 'fecha_vencimiento', sortable: true },
-    { text: 'Estado', value: 'estado_vale', sortable: true },
-    { text: 'Descripción', value: 'descripcion', sortable: true },
-    { text: 'Codigo vale', value: 'codigo_vale', sortable: true },
+    { text: 'Referencia', value: 'referencia', sortable: true },
+    { text: 'Proveedor', value: 'proveedor', sortable: true },
+    { text: 'Cantidad', value: 'cantidad', sortable: true },
+    { text: 'Estado', value: 'estado', sortable: true },
+    { text: 'Valor del casco', value: 'valor_casco', sortable: true },
+    { text: 'Usuario registra', value: 'usuario_registra', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];
+
+function eurosToCents(value) {
+    if (value === null || value === undefined) return 0;
+    const normalized = String(value).replace(',', '.').trim();
+    const num = parseFloat(normalized);
+    if (Number.isNaN(num)) return 0;
+    return Math.round(num * 100);
+}
+
+function centsToEuros(value){
+    if (value === null || value === undefined) return 0;
+    return (value / 100).toFixed(2);
+}
 
 
 
@@ -197,24 +208,21 @@ function sendFormEditarEstadoVale(vale){
 }
 //<------END EDITAR ESTADO VALE VALUES----->
 
-
-//<------CREAR VALE VALUES----->
+//<------CREAR Abono VALUES----->
 //variables vales
-const formCreateVale = reactive({
-    nombre_cliente: '' ,
-    cantidad_inicial: '' ,
-    cantidad_actual: '' ,
-    telefono: '' ,
-    fecha_creacion: '' ,
-    fecha_vencimiento: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10),
-    estado_vale: 'activo' ,
-    descripcion: '' ,
+const formCreateAbono = reactive({
+    referencia: '' ,     
+    proveedor: '' ,     
+    cantidad: '' ,
+    estado: 0 ,
+    valor_casco: '' ,
 })
+
 //crear
-function sendFormCrearVale(){
-    router.post(route('vales.store'), formCreateVale, {
+function sendFormCrearAbono(){
+    router.post(route('abono.store'), formCreateAbono, {
         onSuccess: () => {
-            modalCrearVale.value = false;
+            modalCrearAbono.value = false;
             Swal.fire({
                 toast: true,
                 position: 'top-end',   // esquina superior derecha
@@ -224,7 +232,7 @@ function sendFormCrearVale(){
                 timer: 2000,
                 timerProgressBar: true
             })
-            Object.keys(formCreateVale).forEach(key => formCreateVale[key] = '');
+            Object.keys(formCreateAbono).forEach(key => formCreateAbono[key] = '');
             errores.value = {}; // Limpiar errores
             mensajeError.value = '';
         },
@@ -236,16 +244,16 @@ function sendFormCrearVale(){
         }
     });
 }
-//<------END CREAR VALE VALUES----->
+//<------END CREAR Abono VALUES----->
 </script>
 
 <template>
 
-    <Head title="Vales de credito" />
+    <Head title="Abonos" />
     <AuthenticatedLayout>
         
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Vales de credito</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Abonos</h2>
         </template>
 
         <div class="py-12">
@@ -258,7 +266,7 @@ function sendFormCrearVale(){
                     </div>
                     <div class="flex justify-between items-center">
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
-                            Gestion de vales de crédito
+                            Gestion de abonos
                         </h1>
                         <a :href="route('dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
@@ -271,8 +279,8 @@ function sendFormCrearVale(){
                     <div class="flex justify-between mb-4 py-4">
                         <button
                             class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-4 rounded inline-flex items-center"
-                            @click="modalCrearVale = true">
-                            <span>Crear Vale</span>
+                            @click="modalCrearAbono = true">
+                            <span>Crear abono</span>
                         </button>
 
                         <input type="text" v-model="searchQuery" @keyup="filtrarProveedores"
@@ -293,23 +301,17 @@ function sendFormCrearVale(){
                             table-class-name="customize-table " 
                             alternating
                         >
-                            <template #item-cantidad_inicial="item">
-                                <span class="font-semibold text-emerald-600">{{ (item.cantidad_inicial / 100).toFixed(2)}}€</span>
-                            </template>
-
-                            <template #item-cantidad_actual="item">
-                                <span class="font-semibold text-green-600">{{ (item.cantidad_actual / 100).toFixed(2)}}€</span>
+                      
+                            <template #item-valor_casco="item">
+                                <span class="font-semibold text-green-600">{{ (item.valor_casco / 100).toFixed(2)}}€</span>
                             </template>
 
                             <template #item-fecha_creacion="item">
                                 {{ new Date(item.fecha_creacion).toLocaleDateString('es-ES') }}
                             </template>
                             
-                            <template #item-fecha_vencimiento="item">
-                                {{ new Date(item.fecha_vencimiento).toLocaleDateString('es-ES') }}
-                            </template>
-
-                            <template #item-estado_vale="item">
+                         
+                            <template #item-estado="item">
                                 <!-- 
                                     :class="{
                                         'clase-siempre': true,
@@ -319,12 +321,11 @@ function sendFormCrearVale(){
                                 -->
                                 <span :class="{
                                     'px-2 py-1 rounded-full text-xs font-medium': true,
-                                    'bg-green-100 text-green-800': item.estado_vale === 'activo',
-                                    'bg-yellow-100 text-yellow-800': item.estado_vale === 'usado',
-                                    'bg-red-100 text-red-800': item.estado_vale === 'vencido'
+                                    'bg-green-100 text-green-800': item.estado === 1,
+                                    'bg-red-100 text-red-800': item.estado === 0
                                 }
                                     ">
-                                    {{ item.estado_vale }}
+                                    {{ item.estado === 0 ? 'Pendiente' : 'Confirmado' }}
                                 </span>
                             </template>
 
@@ -575,7 +576,7 @@ function sendFormCrearVale(){
                     </div>
                 </div>
 
-                <div v-if="modalCrearVale" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
+                <div v-if="modalCrearAbono" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
                     role="dialog" aria-modal="true">
                     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
@@ -583,79 +584,59 @@ function sendFormCrearVale(){
                         <span class="hidden sm:inline-block sm:align-middle sm:h-screen"
                             aria-hidden="true">&#8203;</span>
                         <div
-                            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                            <form @submit.prevent="sendFormCrearVale">
-                                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full w-[95vw]">
+                            <form @submit.prevent="sendFormCrearAbono">
+                                <div class="bg-white px-8 pt-8 pb-6 sm:p-10 sm:pb-6">
                                     <div class="">
                                         <div>
-                                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                                                Crear Vale
+                                            <h3 class="text-2xl leading-6 font-bold text-gray-900 mb-4" id="modal-title">
+                                                Crear Abono
                                             </h3>
-                                            <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-4">
+                                            <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-6">
                                                 <div class="mb-4">
-                                                    <label for="nombre_cliente"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Nombre Cliente:</label>
-                                                    <input type="text" id="nombre_cliente" v-model="formCreateVale.nombre_cliente"
+                                                    <label for="referencia"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Referencia:</label>
+                                                    <input type="text" id="referencia" v-model="formCreateAbono.referencia"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.nombre_cliente" class="text-red-500 text-xs italic">{{errores.nombre_cliente }}</div>
+                                                    <div v-if="errores.referencia" class="text-red-500 text-xs italic">{{ errores.referencia }}</div>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="telefono"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Teléfono:</label>
-                                                    <input type="text" id="telefono" v-model="formCreateVale.telefono"
+                                                    <label for="proveedor"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Proveedor:</label>
+                                                    <select id="proveedor" v-model="formCreateAbono.proveedor"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.telefono" class="text-red-500 text-xs italic">{{errores.telefono }}</div>
-                                                </div>
-                                                <div class="mb-4">
-                                                    <label for="cantidad_inicial"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Cantidad Inicial:</label>
-                                                    <input type="text" id="cantidad_inicial" v-model="formCreateVale.cantidad_inicial"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.cantidad_inicial" class="text-red-500 text-xs italic">{{errores.cantidad_inicial }}</div>
-                                                </div>
-                                                <div class="mb-4">
-                                                    <label for="cantidad_actual"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Cantidad actual:</label>
-                                                    <input type="text" id="cantidad_actual" v-model="formCreateVale.cantidad_actual"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.cantidad_actual" class="text-red-500 text-xs italic">{{errores.cantidad_actual }}</div>
-                                                </div>
-                                                <div class="mb-4">
-                                                    <label for="estado_vale"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Estado Vale:</label>
-                                                    <select id="estado_vale" v-model="formCreateVale.estado_vale"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                        <option value="activo" selected>Activo</option>
-                                                        <option value="usado">Usado</option>
-                                                        <option value="vencido">Vencido</option>
+                                                        <option value="" disabled>Selecciona un proveedor</option>
+                                                        <option v-for="proveedor in proveedores" :key="proveedor" :value="proveedor">
+                                                            {{ proveedor }}
+                                                        </option>
                                                     </select>
-                                                    <div v-if="errores.estado_vale" class="text-red-500 text-xs italic">{{errores.estado_vale }}</div>
-                                                </div>
-
-                                                <div class="mb-4">
-                                                    <label for="fecha_creacion"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Fecha
-                                                        Creación:</label>
-                                                    <input type="date" id="fecha_creacion" v-model="formCreateVale.fecha_creacion"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.fecha_creacion" class="text-red-500 text-xs italic">{{errores.fecha_creacion }}</div>
+                                                    <div v-if="errores.proveedor" class="text-red-500 text-xs italic">{{ erroresEditarPedido.proveedor }}</div>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="fecha_vencimiento"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Fecha
-                                                        Vencimiento:</label>
-                                                    <input type="date" id="fecha_vencimiento" v-model="formCreateVale.fecha_vencimiento"
+                                                    <label for="cantidad"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Cantidad:</label>
+                                                    <input type="number" id="cantidad" v-model="formCreateAbono.cantidad"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.fecha_vencimiento" class="text-red-500 text-xs italic">{{errores.fecha_vencimiento }}</div>
+                                                    <div v-if="errores.cantidad" class="text-red-500 text-xs italic">{{ errores.cantidad }}</div>
                                                 </div>
-                                            
-                                            </div>
-                                            <div class="mb-4">
-                                                <label for="descripcion"
-                                                    class="block text-gray-700 text-sm font-bold mb-2">Descripción:</label>
-                                                <textarea id="descripcion" v-model="formCreateVale.descripcion"
-                                                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
-                                                <div v-if="errores.descripcion" class="text-red-500 text-xs italic">{{errores.descripcion }}</div>
+                                                <div class="mb-4">
+                                                    <label for="estado"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Estado:</label>
+                                                    <select id="estado" v-model="formCreateAbono.estado"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                                        <option value="0">Pendiente</option>
+                                                        <option value="1">Confirmado</option>
+                                                    </select>
+                                                    <div v-if="errores.estado" class="text-red-500 text-xs italic">{{ errores.estado }}</div>
+                                                </div>
+                                                <div class="mb-4">
+                                                    <label for="valor_casco"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Valor Casco (€):</label>
+                                                    <input type="number" id="valor_casco" v-model="formCreateAbono.valor_casco"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" step="0.01">
+                                                    <div v-if="errores.valor_casco" class="text-red-500 text-xs italic">{{ errores.valor_casco }}</div>
+                                                </div>
+                                                
                                             </div>
                                         </div>
                                     </div>
@@ -664,11 +645,11 @@ function sendFormCrearVale(){
                                 <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                                     <button type="submit"
                                         class="mt-3 w-full inline-flex justify-center rounded-md border border-green-300 shadow-sm px-4 py-2 bg-white text-base font-medium ml-3 text-green-700 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
-                                        Crear vale
+                                        Crear Abono
                                     </button>
                                     <button type="button"
                                         class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                        @click="modalCrearVale = false">
+                                        @click="modalCrearAbono = false">
                                         Cerrar
                                     </button>
                                 </div>

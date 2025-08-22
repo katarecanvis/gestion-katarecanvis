@@ -16,8 +16,8 @@ return new class extends Migration
             $table->string('referencia');
             $table->string('proveedor');
             $table->integer('cantidad');
-            $table->integer('estado')->default(0);
-            $table->integer('valor_casco');
+            $table->integer('estado')->default(0)->comment('[0 = pendiente, 1 = confirmada]');
+            $table->integer('valor_casco')->nullable();
             $table->string('usuario_registra');
             $table->timestamps();
         });

@@ -8,17 +8,42 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 class AbonoController extends Controller
 {
+    protected $proovedoresArray = [
+        "Docnet",
+        "Partslink24",
+        "Recambio Fácil",
+        "Recalvi",
+        "Davasa",
+        "AJS Parts",
+        "Motul",
+        "Taros Trade",
+        "Autostar",
+        "Redd",
+        "Top Recambios",
+        "Comercial Rojas",
+        "RealOEM",
+        "Pool Line",
+        "Fare-auto",
+        "Infiniauto",
+        "Ütsch",
+        "Indecoauto",
+        "Ainde",
+        "Tyre24",
+        "Febest Ibérica",
+        "Grupo Soledad",
+        "MSMC",
+        "EA Alliance",
+    ];
+    
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
         $abonosData = Abono::orderBy('id', 'desc')
         ->get();
-        return Inertia::render('Abonos/Index', ['abonosData' => $abonosData]);
 
-        
+        return Inertia::render('Abonos/Index', ['abonosData' => $abonosData,'proveedores' => $this->proovedoresArray]);
 
     }
 
@@ -36,6 +61,8 @@ class AbonoController extends Controller
     public function store(Request $request)
     {
         //
+        dd($request->all());
+
     }
 
     /**

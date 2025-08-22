@@ -111,6 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     //abonos
     Route::get('/abonos', [AbonoController::class, 'index'])->name('abonos.index');
+    Route::post('/crearGarantia',[AbonoController::class, 'store' ])->name('abono.store');
 
 
 
