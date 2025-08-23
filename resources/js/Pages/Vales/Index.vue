@@ -51,6 +51,18 @@ const tableHeaders = [
 ];
 
 
+function eurosToCents(value) {
+    if (value === null || value === undefined) return 0;
+    const normalized = String(value).replace(',', '.').trim();
+    const num = parseFloat(normalized);
+    if (Number.isNaN(num)) return 0;
+    return Math.round(num * 100);
+}
+
+function centsToEuros(value){
+    if (value === null || value === undefined) return 0;
+    return (value / 100).toFixed(2);
+}
 
 //<------EDITAR VALE VALUES----->
 //variables editar vale
@@ -70,16 +82,22 @@ function showModalEditar(vale){
     EstadoshowModalEditar.value = true;
     formEditarVale.id = vale.id;
     formEditarVale.nombre_cliente = vale.nombre_cliente;
-    formEditarVale.cantidad_inicial = vale.cantidad_inicial > 0 ? vale.cantidad_inicial / 100 : vale.cantidad_inicial;
-    formEditarVale.cantidad_actual = vale.cantidad_actual > 0 ? vale.cantidad_actual / 100 : vale.cantidad_actual;
+    // formEditarVale.cantidad_inicial = vale.cantidad_inicial > 0 ? vale.cantidad_inicial / 100 : vale.cantidad_inicial;
+    // formEditarVale.cantidad_actual = vale.cantidad_actual > 0 ? vale.cantidad_actual / 100 : vale.cantidad_actual;
+    formEditarVale.cantidad_inicial = centsToEuros(vale.cantidad_inicial)
+    formEditarVale.cantidad_actual = centsToEuros(vale.cantidad_actual)
     formEditarVale.telefono = vale.telefono;
     formEditarVale.fecha_creacion = vale.fecha_creacion;
     formEditarVale.fecha_vencimiento = vale.fecha_vencimiento;
     formEditarVale.estado_vale = vale.estado_vale;
     formEditarVale.descripcion = vale.descripcion;
+
+
 }
 
 function sendFormEditarVale(){
+    formEditarVale.cantidad_inicial = eurosToCents(formEditarVale.cantidad_inicial)
+    formEditarVale.cantidad_actual = eurosToCents(formEditarVale.cantidad_actual)
     router.put(route('vales.update',formEditarVale.id), formEditarVale, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
@@ -171,6 +189,7 @@ function showModalEstado(vale){
 }
 
 function sendFormEditarEstadoVale(vale){
+
     router.put(route('vales.update.estado',formEditarEstado.id), formEditarEstado, {
         onSuccess: () => {
             EstadoshowModalEstado.value = false;
@@ -212,6 +231,8 @@ const formCreateVale = reactive({
 })
 //crear
 function sendFormCrearVale(){
+    formCreateVale.cantidad_inicial = eurosToCents(formCreateVale.cantidad_inicial)
+    formCreateVale.cantidad_actual = eurosToCents(formCreateVale.cantidad_actual)
     router.post(route('vales.store'), formCreateVale, {
         onSuccess: () => {
             modalCrearVale.value = false;
@@ -275,7 +296,7 @@ function sendFormCrearVale(){
                             <span>Crear Vale</span>
                         </button>
 
-                        <input type="text" v-model="searchQuery" @keyup="filtrarProveedores"
+                        <input type="text" v-model="searchQuery"
                             placeholder="Buscar vale...  "
                             class="w-[60%] mb-1 border-gray-300 rounded-md shadow-sm focus:border-orange-500 focus:ring-orange-500">
                     </div>
@@ -367,6 +388,13 @@ function sendFormCrearVale(){
                                                     </button>
                                                 </MenuItem>
 
+                                                <a 
+                                                    :href="route('vale.imprimir', item.id)" 
+                                                    target="_blank"
+                                                    class="block w-full px-4 py-2 text-left text-sm hover:bg-gray-200"
+                                                >
+                                                    Imprimir
+                                                </a>
                                             </div>
                                         </MenuItems>
                                     </transition>

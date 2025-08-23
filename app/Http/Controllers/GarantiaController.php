@@ -69,8 +69,8 @@ class GarantiaController extends Controller
                 'proveedor' =>  'required|string|max:255',
                 'telefono_cliente' => 'required|numeric|digits_between:9,10',
                 'nombre_cliente' => 'required|string|max:255',
-                'documento_pdf' => 'required|file|mimes:pdf',
-                'imagen_ficha' => 'required|image|mimes:jpeg,png,jpg',
+                'documento_pdf' => 'nullable|file|mimes:pdf ',
+                'imagen_ficha' => 'nullable|image|mimes:jpeg,png,jpg',
                 'estado_garantia' => 'required|string|in:pendiente,completada,rechazada',
             ]);
 
@@ -93,9 +93,8 @@ class GarantiaController extends Controller
                 Storage::disk('local')->putFileAs("images/fichas_tecnicas", $img, $imgName);
                 $validated['imagen_ficha'] = $imgName;
             }
-            
+
             $validated['usuario_registra'] = Auth::user()->email;
-            
             Garantia::create($validated);
             return redirect()->back()->with('successToast', 'Garantia creada correctamente.');
 

@@ -21,8 +21,10 @@ class ValeFactory extends Factory
 
         return [
             'nombre_cliente' => $faker->name(),
-            'cantidad_inicial' => $faker->randomFloat(2, 10, 1000),
-            'cantidad_actual' => $faker->randomFloat(2, 0, 1000),
+            // 'cantidad_inicial' => $faker->randomFloat(2, 10, 1000),
+            // 'cantidad_actual' => $faker->randomFloat(2, 0, 1000),
+            'cantidad_inicial' => $faker->numberBetween(1000,  10000),
+            'cantidad_actual' => $faker->numberBetween(1000,  10000),
             'telefono' => $faker->numerify('6########'),
             'fecha_creacion' => $faker->dateTimeBetween('-1 year', 'now')->format('Y-m-d'),
             'fecha_vencimiento' => $faker->dateTimeBetween('now', '+1 year')->format('Y-m-d'),

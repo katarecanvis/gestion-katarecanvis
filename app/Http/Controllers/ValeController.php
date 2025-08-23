@@ -156,7 +156,6 @@ class ValeController extends Controller
      */
     public function destroy($id)
     {
-        //
         try {
            
             Vale::destroy($id);
@@ -172,5 +171,20 @@ class ValeController extends Controller
             // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
         }
 
+    }
+
+    
+    /**
+     * Display the specified resource.
+     * Muestra el vale especificado.
+     *
+     * @param  int  $id
+    */
+    public function show($id)
+    {
+        //
+
+        $vale = Vale::findOrFail($id);
+        return Inertia::render('Vales/Print',['valeData' => $vale]);
     }
 }

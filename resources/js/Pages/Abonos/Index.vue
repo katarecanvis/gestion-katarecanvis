@@ -24,8 +24,8 @@ const mensajeExitoToast =  computed(() => page.props.flash?.successToast);
 const proveedores =  computed(() => page.props.proveedores);
 
 const errores = ref('');
-const erroresEditarVale = ref('');
-const erroresEditarEstadoVale = ref('');
+const erroresEditarAbono = ref('');
+const erroresEditarEstadoAbono = ref('');
 
 const searchQuery = ref('')
 const modalCrearAbono = ref(false)
@@ -63,52 +63,51 @@ function centsToEuros(value){
 
 
 
-//<------EDITAR VALE VALUES----->
+//<------EDITAR ABONOS VALUES----->
 //variables editar vale
-const formEditarVale = reactive({
+const formEditarAbono = reactive({
     id: '',
-    nombre_cliente: '' ,
-    cantidad_inicial: '' ,
-    cantidad_actual: '' ,
-    telefono: '' ,
-    fecha_creacion: '' ,
-    fecha_vencimiento: '' ,
-    estado_vale: '' ,
-    descripcion: '' ,
+    referencia: '' ,     
+    proveedor: '' ,     
+    cantidad: '' ,
+    estado: '' ,
+    valor_casco: '' ,
 })
 
-function showModalEditar(vale){
+function showModalEditar(item){
     EstadoshowModalEditar.value = true;
-    formEditarVale.id = vale.id;
-    formEditarVale.nombre_cliente = vale.nombre_cliente;
-    formEditarVale.cantidad_inicial = vale.cantidad_inicial > 0 ? vale.cantidad_inicial / 100 : vale.cantidad_inicial;
-    formEditarVale.cantidad_actual = vale.cantidad_actual > 0 ? vale.cantidad_actual / 100 : vale.cantidad_actual;
-    formEditarVale.telefono = vale.telefono;
-    formEditarVale.fecha_creacion = vale.fecha_creacion;
-    formEditarVale.fecha_vencimiento = vale.fecha_vencimiento;
-    formEditarVale.estado_vale = vale.estado_vale;
-    formEditarVale.descripcion = vale.descripcion;
+    formEditarAbono.id = item.id;
+    formEditarAbono.referencia = item.referencia     
+    formEditarAbono.proveedor = item.proveedor     
+    formEditarAbono.cantidad = item.cantidad
+    formEditarAbono.estado = item.estado ,
+    formEditarAbono.valor_casco = centsToEuros(item.valor_casco)
 }
 
-function sendFormEditarVale(){
-    router.put(route('vales.update',formEditarVale.id), formEditarVale, {
+function sendFormEditarAbono(){
+    const payload = {
+        ...formEditarAbono,
+        valor_casco: eurosToCents(formEditarAbono.valor_casco)
+    };
+
+    router.post(route('abono.update',payload.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
             Swal.fire({
                 toast: true,
                 position: 'top-end',   // esquina superior derecha
                 icon: 'success',
-                title: mensajeExitoToast.value ?? 'Vale editado correctamente',
+                title: mensajeExitoToast.value ?? 'Abono editado correctamente',
                 showConfirmButton: false,
                 timer: 2000,
                 timerProgressBar: true
             })
-            Object.keys(formEditarVale).forEach(key => formEditarVale[key] = '');
-            erroresEditarVale.value = {}; // Limpiar erroresEditarVale
+            Object.keys(formEditarAbono).forEach(key => formEditarAbono[key] = '');
+            erroresEditarAbono.value = {}; // Limpiar erroresEditarAbono
             mensajeError.value = '';
         },
         onError: (err) => {
-            erroresEditarVale.value = err; // Aquí Inertia te pasa los erroresEditarVale de validación
+            erroresEditarAbono.value = err; // Aquí Inertia te pasa los erroresEditarAbono de validación
             mensajeExito.value = ''; // <-- Limpia el mensaje de éxito si hay error
         },
         onFinish: () => {
@@ -116,47 +115,39 @@ function sendFormEditarVale(){
         }
     });
 }
-//<------END EDITAR VALE VALUES----->
+//<------END EDITAR ABONOS VALUES----->
 
 
 //<------ELIMINAR VALE VALUES----->
-const formEliminarVale = reactive({
+const formEliminarAbono = reactive({
     id: '',
-    telefono:'',
-    nombre_cliente: '',
 })
 
-function showModalEliminar(vale){
+function showModalEliminar(item){
     EstadoshowModalEliminar.value = true;
-    formEliminarVale.id = vale.id;
-    formEliminarVale.telefono = vale.telefono;
-    formEliminarVale.nombre_cliente = vale.nombre_cliente;
-    // console.log(vale)
+    formEliminarAbono.id = item.id;
 }
 
-function sendFormEliminarVale(){
-
-    router.post(route('vales.delete',formEliminarVale.id), formEliminarVale, {
+function sendFormEliminarAbono(){
+    router.post(route('abono.destroy', formEliminarAbono.id), formEliminarAbono, {
         onSuccess: () => {
-            console.log('eliminado');
             EstadoshowModalEliminar.value = false;
             Swal.fire({
                 toast: true,
-                position: 'top-end',   // esquina superior derecha
-                icon: 'success',
-                title: mensajeExitoToast.value ?? 'Vale eliminado correctamente',
+                position: 'top-end',
+                icon: 'success', 
+                title: mensajeExitoToast.value ?? 'Abono eliminado correctamente',
                 showConfirmButton: false,
                 timer: 2000,
                 timerProgressBar: true
             })
-            Object.keys(formEliminarVale).forEach(key => formEliminarVale[key] = '');
-            errores.value = {}; // Limpiar errores
+            Object.keys(formEliminarAbono).forEach(key => formEliminarAbono[key] = '');
+            errores.value = {}; 
             mensajeError.value = '';
         },
         onError: (err) => {
             errores.value = err; 
             mensajeExito.value = ''; 
-            console.log(err);
         },
         onFinish: () => {
         }
@@ -168,48 +159,48 @@ function sendFormEliminarVale(){
 //<------EDITAR ESTADO VALE VALUES----->
 const formEditarEstado = reactive({
     id: '',
-    telefono:'',
-    nombre_cliente: '',
-    estado_vale:'',
+    estado: '' ,
 })
 
-function showModalEstado(vale){
+function showModalEstado(item){
     EstadoshowModalEstado.value = true;
-    formEditarEstado.id = vale.id
-    formEditarEstado.telefono = vale.telefono
-    formEditarEstado.nombre_cliente= vale.nombre_cliente
-    formEditarEstado.estado_vale= vale.estado_vale
+    formEditarEstado.id = item.id
+    formEditarEstado.estado = item.estado
 }
 
-function sendFormEditarEstadoVale(vale){
-    router.put(route('vales.update.estado',formEditarEstado.id), formEditarEstado, {
+function sendFormEditarEstadoAbono(){
+    router.post(route('abono.update.estado',formEditarEstado.id), formEditarEstado, {
         onSuccess: () => {
             EstadoshowModalEstado.value = false;
             Swal.fire({
                 toast: true,
-                position: 'top-end',   // esquina superior derecha
+                position: 'top-end',  
                 icon: 'success',
                 title: mensajeExitoToast.value ?? 'Estado modificado correctamente',
                 showConfirmButton: false,
                 timer: 2000,
                 timerProgressBar: true
             })
+            
             Object.keys(formEditarEstado).forEach(key => formEditarEstado[key] = '');
-            erroresEditarEstadoVale.value = {}; // Limpiar erroresEditarEstadoVale
+            erroresEditarEstadoAbono.value = {}; 
             mensajeError.value = '';
         },
+
         onError: (err) => {
-            erroresEditarEstadoVale.value = err; 
+            erroresEditarEstadoAbono.value = err; 
             mensajeExito.value = ''; 
         },
+
         onFinish: () => {
         }
+
     });
 }
 //<------END EDITAR ESTADO VALE VALUES----->
 
+
 //<------CREAR Abono VALUES----->
-//variables vales
 const formCreateAbono = reactive({
     referencia: '' ,     
     proveedor: '' ,     
@@ -220,23 +211,31 @@ const formCreateAbono = reactive({
 
 //crear
 function sendFormCrearAbono(){
-    router.post(route('abono.store'), formCreateAbono, {
+
+    const payload = {
+        ...formCreateAbono,
+        valor_casco: eurosToCents(formCreateAbono.valor_casco)
+    };
+
+    router.post(route('abono.store'), payload, {
         onSuccess: () => {
             modalCrearAbono.value = false;
             Swal.fire({
                 toast: true,
                 position: 'top-end',   // esquina superior derecha
                 icon: 'success',
-                title: mensajeExitoToast.value ?? 'Vale creado correctamente',
+                title: mensajeExitoToast.value ?? 'Abono creado correctamente',
                 showConfirmButton: false,
                 timer: 2000,
                 timerProgressBar: true
             })
             Object.keys(formCreateAbono).forEach(key => formCreateAbono[key] = '');
+            formCreateAbono.estado = 0 ;
             errores.value = {}; // Limpiar errores
             mensajeError.value = '';
         },
         onError: (err) => {
+            console.log(err);
             errores.value = err; 
             mensajeExito.value = ''; 
         },
@@ -283,8 +282,8 @@ function sendFormCrearAbono(){
                             <span>Crear abono</span>
                         </button>
 
-                        <input type="text" v-model="searchQuery" @keyup="filtrarProveedores"
-                            placeholder="Buscar vale...  "
+                        <input type="text" v-model="searchQuery" 
+                            placeholder="Buscar abono...  "
                             class="w-[60%] mb-1 border-gray-300 rounded-md shadow-sm focus:border-orange-500 focus:ring-orange-500">
                     </div>
 
@@ -294,7 +293,7 @@ function sendFormCrearAbono(){
                             class="space-y-4"
                             :headers="tableHeaders" 
                             :items="abonosData"
-                            :search-field="['nombre_cliente', 'descripcion', 'estado_vale','telefono','estado_vale','codigo_vale']" 
+                            :search-field="['referencia','proveedor','cantidad','estado','valor_casco',]"
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[5, 10, 20, 50]" 
                             :loading="false"
@@ -385,79 +384,54 @@ function sendFormCrearAbono(){
                         <span class="hidden sm:inline-block sm:align-middle sm:h-screen"
                             aria-hidden="true">&#8203;</span>
                         <div
-                            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                            <form @submit.prevent="sendFormEditarVale">
+                            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full w-[95vw]">
+                            <form @submit.prevent="sendFormEditarAbono">
                                 <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                                     <div class="">
                                         <div>
                                             <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                                                Modificar Vale
+                                                Modificar Abono
                                             </h3>
                                             <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-4">
                                                 <div class="mb-4">
-                                                    <label for="nombre_cliente"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Nombre Cliente:</label>
-                                                    <input type="text" id="nombre_cliente" v-model="formEditarVale.nombre_cliente"
+                                                    <label for="referencia"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Referencia:</label>
+                                                    <input type="text" id="referencia" v-model="formEditarAbono.referencia"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="erroresEditarVale.nombre_cliente" class="text-red-500 text-xs italic">{{erroresEditarVale.nombre_cliente }}</div>
+                                                    <div v-if="erroresEditarAbono.referencia" class="text-red-500 text-xs italic">{{ erroresEditarAbono.referencia }}</div>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="telefono"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Teléfono:</label>
-                                                    <input type="text" id="telefono" v-model="formEditarVale.telefono"
+                                                    <label for="proveedor"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Proveedor:</label>
+                                                    <input type="text" id="proveedor" v-model="formEditarAbono.proveedor"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="erroresEditarVale.telefono" class="text-red-500 text-xs italic">{{erroresEditarVale.telefono }}</div>
+                                                    <div v-if="erroresEditarAbono.proveedor" class="text-red-500 text-xs italic">{{ erroresEditarAbono.proveedor }}</div>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="cantidad_inicial"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Cantidad Inicial:</label>
-                                                    <input type="text" id="cantidad_inicial" v-model="formEditarVale.cantidad_inicial"
+                                                    <label for="cantidad"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Cantidad:</label>
+                                                    <input type="number" id="cantidad" v-model="formEditarAbono.cantidad"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="erroresEditarVale.cantidad_inicial" class="text-red-500 text-xs italic">{{erroresEditarVale.cantidad_inicial }}</div>
+                                                    <div v-if="erroresEditarAbono.cantidad" class="text-red-500 text-xs italic">{{ erroresEditarAbono.cantidad }}</div>
+                                                </div>
+                                           
+                                                <div class="mb-4">
+                                                    <label for="valor_casco"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Valor del Casco:</label>
+                                                    <input type="text" id="valor_casco" v-model="formEditarAbono.valor_casco"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                                    <div v-if="erroresEditarAbono.valor_casco" class="text-red-500 text-xs italic">{{ erroresEditarAbono.valor_casco }}</div>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="cantidad_actual"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Cantidad actual:</label>
-                                                    <input type="text" id="cantidad_actual" v-model="formEditarVale.cantidad_actual"
+                                                    <label for="estado"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Estado:</label>
+                                                    <select id="estado" v-model="formEditarAbono.estado"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="erroresEditarVale.cantidad_actual" class="text-red-500 text-xs italic">{{erroresEditarVale.cantidad_actual }}</div>
-                                                </div>
-                                                <div class="mb-4">
-                                                    <label for="estado_vale"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Estado Vale:</label>
-                                                    <select id="estado_vale" v-model="formEditarVale.estado_vale"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                        <option value="activo" selected>Activo</option>
-                                                        <option value="usado">Usado</option>
-                                                        <option value="vencido">Vencido</option>
+                                                        <option value="0">Pendiente</option>
+                                                        <option value="1">Confirmado</option>
                                                     </select>
-                                                    <div v-if="erroresEditarVale.estado_vale" class="text-red-500 text-xs italic">{{erroresEditarVale.estado_vale }}</div>
+                                                    <div v-if="erroresEditarAbono.estado" class="text-red-500 text-xs italic">{{ erroresEditarAbono.estado }}</div>
                                                 </div>
-                                                
-                                                <div class="mb-4">
-                                                    <label for="fecha_creacion"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Fecha
-                                                        Creación:</label>
-                                                    <input type="date" id="fecha_creacion" v-model="formEditarVale.fecha_creacion"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="erroresEditarVale.fecha_creacion" class="text-red-500 text-xs italic">{{erroresEditarVale.fecha_creacion }}</div>
-                                                </div>
-                                                <div class="mb-4">
-                                                    <label for="fecha_vencimiento"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Fecha
-                                                        Vencimiento:</label>
-                                                    <input type="date" id="fecha_vencimiento" v-model="formEditarVale.fecha_vencimiento"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="erroresEditarVale.fecha_vencimiento" class="text-red-500 text-xs italic">{{erroresEditarVale.fecha_vencimiento }}</div>
-                                                </div>
-                                            
-                                            </div>
-                                            <div class="mb-4">
-                                                <label for="descripcion"
-                                                    class="block text-gray-700 text-sm font-bold mb-2">Descripción:</label>
-                                                <textarea id="descripcion" v-model="formEditarVale.descripcion"
-                                                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
-                                                <div v-if="erroresEditarVale.descripcion" class="text-red-500 text-xs italic">{{erroresEditarVale.descripcion }}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -466,7 +440,7 @@ function sendFormCrearAbono(){
                                 <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                                     <button type="submit"
                                         class="mt-3 w-full inline-flex justify-center rounded-md border border-green-300 shadow-sm px-4 py-2 bg-white text-base font-medium ml-3 text-green-700 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
-                                        Editar vale
+                                        Editar Abono
                                     </button>
                                     <button type="button"
                                         class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm"
@@ -489,12 +463,11 @@ function sendFormCrearAbono(){
                             aria-hidden="true">&#8203;</span>
                         <div
                             class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                            <form @submit.prevent="sendFormEliminarVale">
+                            <form @submit.prevent="sendFormEliminarAbono">
                                 <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                                     <div class="sm:flex sm:items-start">
                                         <div
                                             class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                                            <!-- Heroicon name: outline/exclamation-triangle -->
                                             <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -503,11 +476,12 @@ function sendFormCrearAbono(){
                                         </div>
                                         <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
                                             <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                                                Eliminar vale
+                                                Eliminar Abono
                                             </h3>
                                             <div class="mt-2">
                                                 <p class=" text-gray-500">
-                                                    ¿Estás seguro de que quieres eliminar el vale del cliente <span class="font-bold text-black">{{formEliminarVale.nombre_cliente}}</span> con teléfono <span class="font-bold text-black">{{formEliminarVale.telefono}}</span>?<br> Esta acción no se puede deshacer.
+                                                    ¿Estás seguro de que quieres eliminar el abono?
+                                                    Esta acción no se puede deshacer.
                                                 </p>
                                             </div>
                                         </div>
@@ -516,12 +490,12 @@ function sendFormCrearAbono(){
                                 <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                                     <button type="submit"
                                         class="mt-3 w-full inline-flex justify-center rounded-md border border-green-300 shadow-sm px-4 py-2 bg-white text-base font-medium ml-3 text-green-700 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
-                                        Eliminar vale
+                                        Eliminar abono
                                     </button>
                                     <button type="button"
                                         class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
                                         @click="EstadoshowModalEliminar = false">
-                                        No eliminar vale
+                                        No eliminar abono
                                     </button>
                                 </div>
                             </form>
@@ -538,22 +512,21 @@ function sendFormCrearAbono(){
                             aria-hidden="true">&#8203;</span>
                         <div
                             class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                            <form @submit.prevent="sendFormEditarEstadoVale">
+                            <form @submit.prevent="sendFormEditarEstadoAbono">
                                 <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                                     <div class="">
                                         <div>
                                             <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                                                Editar estado vale del cliente {{ formEditarEstado.nombre_cliente }}
+                                                Editar estado 
                                             </h3>
                                             <div class="grid md:grid-cols-1 sm:grid-cols-1 gap-4 mt-4">
                                                 <div class="mb-4">
-                                                    <select id="estado_vale" v-model="formEditarEstado.estado_vale"
+                                                    <select id="estado" v-model="formEditarEstado.estado"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                        <option value="activo" selected>Activo</option>
-                                                        <option value="usado">Usado</option>
-                                                        <option value="vencido">Vencido</option>
+                                                        <option value="0">Pendiente</option>
+                                                        <option value="1">Confirmado</option>
                                                     </select>
-                                                    <div v-if="erroresEditarEstadoVale.estado_vale" class="text-red-500 text-xs italic">{{erroresEditarEstadoVale.estado_vale }}</div>
+                                                    <div v-if="erroresEditarEstadoAbono.estado" class="text-red-500 text-xs italic">{{erroresEditarEstadoAbono.estado }}</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -587,7 +560,7 @@ function sendFormCrearAbono(){
                             class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full w-[95vw]">
                             <form @submit.prevent="sendFormCrearAbono">
                                 <div class="bg-white px-8 pt-8 pb-6 sm:p-10 sm:pb-6">
-                                    <div class="">
+                                    <div>
                                         <div>
                                             <h3 class="text-2xl leading-6 font-bold text-gray-900 mb-4" id="modal-title">
                                                 Crear Abono
@@ -610,7 +583,7 @@ function sendFormCrearAbono(){
                                                             {{ proveedor }}
                                                         </option>
                                                     </select>
-                                                    <div v-if="errores.proveedor" class="text-red-500 text-xs italic">{{ erroresEditarPedido.proveedor }}</div>
+                                                    <div v-if="errores.proveedor" class="text-red-500 text-xs italic">{{ errores.proveedor }}</div>
                                                 </div>
                                                 <div class="mb-4">
                                                     <label for="cantidad"
@@ -619,6 +592,15 @@ function sendFormCrearAbono(){
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="errores.cantidad" class="text-red-500 text-xs italic">{{ errores.cantidad }}</div>
                                                 </div>
+                                               
+                                                <div class="mb-4">
+                                                    <label for="valor_casco"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Valor Casco (€):</label>
+                                                    <input type="number" id="valor_casco" v-model="formCreateAbono.valor_casco"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" step="0.01">
+                                                    <div v-if="errores.valor_casco" class="text-red-500 text-xs italic">{{ errores.valor_casco }}</div>
+                                                </div>
+
                                                 <div class="mb-4">
                                                     <label for="estado"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Estado:</label>
@@ -628,13 +610,6 @@ function sendFormCrearAbono(){
                                                         <option value="1">Confirmado</option>
                                                     </select>
                                                     <div v-if="errores.estado" class="text-red-500 text-xs italic">{{ errores.estado }}</div>
-                                                </div>
-                                                <div class="mb-4">
-                                                    <label for="valor_casco"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Valor Casco (€):</label>
-                                                    <input type="number" id="valor_casco" v-model="formCreateAbono.valor_casco"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" step="0.01">
-                                                    <div v-if="errores.valor_casco" class="text-red-500 text-xs italic">{{ errores.valor_casco }}</div>
                                                 </div>
                                                 
                                             </div>

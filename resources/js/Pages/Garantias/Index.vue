@@ -452,18 +452,36 @@ function sendFormEditarImg(){
                             </template>
 
                             <template #item-documento_pdf="item">
-                                <button 
+                                <button
+                                    v-if="item.documento_pdf"
                                     class="bg-cyan-300 hover:bg-cyan-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
-                                    @click="showDoc(item)">
-                                    Ver pdf
+                                    @click="showDoc(item)"
+                                    >
+                                        Ver pdf
                                 </button>
+                                <button
+                                    v-else="item.documento_pdf"
+                                    class="bg-cyan-300 hover:bg-cyan-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
+                                    @click="showModalEditarPdf(item)
+                                    ">
+                                        Subir pdf
+                                </button>
+
+
                             </template>
 
                             <template #item-imagen_ficha="item">
                                 <button 
+                                    v-if="item.imagen_ficha"
                                     class="bg-emerald-300 hover:bg-emerald-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
                                     @click="showImg(item)">
                                     Ver ficha
+                                </button>
+                                <button 
+                                    v-else="item.imagen_ficha"
+                                    class="bg-emerald-300 hover:bg-emerald-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
+                                    @click="showModalEditarImg(item)">
+                                    Subir ficha tecnica
                                 </button>
                             </template>
                         

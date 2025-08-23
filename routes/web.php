@@ -64,6 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/editarVale/{id}',[ValeController::class, 'update' ])->name('vales.update');
     Route::post('/eliminarVale/{id}',[ValeController::class, 'destroy' ])->name('vales.delete');
     Route::put('/editEstado/{id}',[ValeController::class, 'editEstado' ])->name('vales.update.estado');
+    Route::get('/vale/print/{id}',[ValeController::class, 'show' ])->name('vale.imprimir');
 
 
 
@@ -111,7 +112,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     //abonos
     Route::get('/abonos', [AbonoController::class, 'index'])->name('abonos.index');
-    Route::post('/crearGarantia',[AbonoController::class, 'store' ])->name('abono.store');
+    Route::post('/abonos/store',[AbonoController::class, 'store' ])->name('abono.store');
+    Route::post('/abonos/update/{id}',[AbonoController::class, 'update' ])->name('abono.update');
+    Route::post('/abonos/updateEstado/{id}',[AbonoController::class, 'updateEstado' ])->name('abono.update.estado');
+    Route::post('/abonos/delete/{id}',[AbonoController::class, 'destroy' ])->name('abono.destroy');
+
+    
+
+
 
 
 

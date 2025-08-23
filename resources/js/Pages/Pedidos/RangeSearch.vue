@@ -36,6 +36,7 @@ const modalCrearPedido = ref(false)
 const EstadomodalShowReferencias = ref(false)
 const EstadoModalEliminarPedido = ref(false)
 const EstadoshowModalEditar  = ref(false)
+const EstadoModalConfirmarPedido  = ref(false)
 
 // const EstadoshowModalProductos = ref(false)
 // Datos de ejemplo para vales de crédito
@@ -253,15 +254,23 @@ function sendFormEliminarPedido(){
 //<------END ELIMINAR PRODUCTS VALUES ----->
 
 //<------CAMBIAR ESTADO DE PEDIDO ----->
-function cambiarEstado(id,estado){
+    const formCambiarEstado = reactive({
+    id: '',
+    estado: '',
+    nombre: '',
+})
 
-    const itemOptions = {
-        id:id,
-        estado:estado
-    }
-    // console.log(itemOptions)
-    router.put(route('pedido.upadate.confirmacion',itemOptions.id), itemOptions, {
+function ModalConfirmarPedido(item){
+    EstadoModalConfirmarPedido.value = true;
+    formCambiarEstado.id = item.id;
+    formCambiarEstado.estado = item.confirmado;
+    formCambiarEstado.nombre_cliente = item.nombre_cliente;
+}
+
+function sendFormConfirmarPedido(){
+    router.put(route('pedido.upadate.confirmacion',formCambiarEstado.id), formCambiarEstado, {
         onSuccess: () => {
+            EstadoModalConfirmarPedido.value = false;
             Swal.fire({
                 toast: true,
                 position: 'top-end',   // esquina superior derecha
@@ -271,8 +280,8 @@ function cambiarEstado(id,estado){
                 timer: 2000,
                 timerProgressBar: true
             })
-            Object.keys(itemOptions).forEach(key => {
-                itemOptions[key] = ''
+            Object.keys(formCambiarEstado).forEach(key => {
+                formCambiarEstado[key] = ''
             });
             errores.value = {}; // Limpiar errores
             mensajeError.value = '';
@@ -280,7 +289,11 @@ function cambiarEstado(id,estado){
         onError: (err) => {
             let errorString = '';
             for (const key in err) {
-                errorString += `${key}: ${err[key].join(', ')} `;
+                if (Array.isArray(err[key])) {
+                    errorString += `${key}: ${err[key].join(', ')} `;
+                } else {
+                    errorString += `${key}: ${err[key]} `;
+                }
             }
             mensajeError.value = errorString;
             // // tu limpieza
@@ -289,7 +302,7 @@ function cambiarEstado(id,estado){
                 position: 'top-end',
                 icon: 'error',
                 title: 'No se pudo actualizar',
-                text:  mensajeError.value ?? 'Inténtalo otra vez',
+                text:  errorString ?? 'Inténtalo otra vez',
                 showConfirmButton: false,
                 timer: 3000
             })
@@ -297,9 +310,8 @@ function cambiarEstado(id,estado){
         onFinish: () => {
         }
     });
-    
-
 }
+
 
 const formBuscar = reactive({
     desde: '',
@@ -436,12 +448,12 @@ function buscarPorRango(){
                                     <td class="w-32">
                                         
                                         <button v-if="item.confirmado" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded w-full"
-                                            @click="cambiarEstado(item.id,item.confirmado)"
+                                            @click="ModalConfirmarPedido(item)"
                                         >
                                             <svg class="h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                         </button>
                                         <button v-else class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded w-full"
-                                            @click="cambiarEstado(item.id,item.confirmado)"
+                                            @click="ModalConfirmarPedido(item)"
                                         >
                                             <svg class="h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         </button>
@@ -737,6 +749,46 @@ function buscarPorRango(){
                                     Confirmar
                                 </button>
                                 <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm" @click="EstadoModalEliminarPedido = false">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- modal confirmar pedido -->
+                <div v-if="EstadoModalConfirmarPedido" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+                    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <div class="sm:flex sm:items-start">
+                                    <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-cyan-100 sm:mx-0 sm:h-10 sm:w-10">
+                                        <!-- Heroicon name: outline/exclamation-triangle -->
+                                        <svg class="h-6 w-6 text-cyan-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
+                                    </div>
+                                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                            Confirmar el cambio de estado del pedido de {{ formCambiarEstado.nombre_cliente }}
+                                        </h3>
+                                        <div class="mt-2">
+                                            <p class="text-sm text-gray-500">
+                                                ¿Estás seguro de que quieres cambiar el estado de este pedido?
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                
+                                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm" @click="sendFormConfirmarPedido">
+                                    Confirmar
+                                </button>
+                                <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm" @click="EstadoModalConfirmarPedido = false">
                                     Cancelar
                                 </button>
                             </div>

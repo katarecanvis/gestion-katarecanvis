@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('vales', function (Blueprint $table) {
             $table->id();
             $table->string('nombre_cliente');
-            $table->decimal('cantidad_inicial');
-            $table->decimal('cantidad_actual');
+            $table->integer('cantidad_inicial');
+            $table->integer('cantidad_actual');
             $table->string('telefono');
             $table->date('fecha_creacion');
             $table->date('fecha_vencimiento');

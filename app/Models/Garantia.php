@@ -17,6 +17,7 @@ class Garantia extends Model
         'documento_pdf',        
         'imagen_ficha',  
         'estado_garantia',
-        'created_at'
+        'created_at',
+        'usuario_registra',
     ];
 }

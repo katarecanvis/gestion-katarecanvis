@@ -6,6 +6,7 @@ use App\Models\Abono;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+
 class AbonoController extends Controller
 {
     protected $proovedoresArray = [
@@ -34,17 +35,16 @@ class AbonoController extends Controller
         "MSMC",
         "EA Alliance",
     ];
-    
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
         $abonosData = Abono::orderBy('id', 'desc')
-        ->get();
+            ->get();
 
-        return Inertia::render('Abonos/Index', ['abonosData' => $abonosData,'proveedores' => $this->proovedoresArray]);
-
+        return Inertia::render('Abonos/Index', ['abonosData' => $abonosData, 'proveedores' => $this->proovedoresArray]);
     }
 
     /**
@@ -61,8 +61,34 @@ class AbonoController extends Controller
     public function store(Request $request)
     {
         //
-        dd($request->all());
 
+        try {
+
+            $validated = $request->validate([
+                'referencia' => 'required|string|max:255',
+                'proveedor' => 'required|string',
+                'cantidad' => 'required|numeric',
+                'estado' => 'required|numeric',
+                'valor_casco' => 'required|numeric|min:0',
+            ]);
+
+            $validated['usuario_registra'] = Auth::user()->email;
+            Abono::create($validated);
+            return redirect()->back()->with('successToast', 'Abono creado correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e;
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
+
+        // dd($request->all());
     }
 
     /**
@@ -84,16 +110,87 @@ class AbonoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Abono $abono)
+    public function update(Request $request, $id)
     {
-        //
+        try {
+
+            $validated = $request->validate([
+                'referencia' => 'required|string|max:255',
+                'proveedor' => 'required|string',
+                'cantidad' => 'required|numeric',
+                'estado' => 'required|numeric',
+                'valor_casco' => 'required|numeric|min:0',
+            ]);
+
+            $abono = Abono::findOrFail($id);
+            $abono->update($validated);
+
+            return redirect()->back()->with('successToast', 'Abono modificado correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e;
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
+    }
+
+     /**
+     * Update estado in the specified resource in storage.
+     */
+    public function updateEstado(Request $request,$id)
+    {
+        try {
+            
+            $validated = $request->validate([
+                'estado' => 'required|numeric',
+            ]);
+
+            $abono = Abono::findOrFail($id);
+            $abono->update($validated);
+
+            return redirect()->back()->with('successToast', 'Estado modificado correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e;
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
+
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Abono $abono)
+    public function destroy($id)
     {
         //
+        try {
+            
+            $abono = Abono::findOrFail($id);
+            $abono->delete();
+            return redirect()->back()->with('successToast', 'Abono eliminado correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e;
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
+
     }
 }
