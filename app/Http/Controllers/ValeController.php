@@ -48,9 +48,6 @@ class ValeController extends Controller
             ]);
 
             //remplaza cantidades a centimos para trabajar con ellos mejor
-            $validated['cantidad_inicial'] = (int) round(floatval(str_replace(',', '.', $validated['cantidad_inicial'])) * 100);
-            $validated['cantidad_actual'] = (int) round(floatval(str_replace(',', '.', $validated['cantidad_actual'])) * 100);
-            //Genera y, si existe en BD, reintenta con do{while}
             do {
                 $codigo = strtoupper(base_convert((int)(microtime(true)*1000), 10, 36)) . Str::upper(Str::random(5));
             } while (Vale::where('codigo_vale', $codigo)->exists());

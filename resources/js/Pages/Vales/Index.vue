@@ -233,6 +233,7 @@ const formCreateVale = reactive({
 function sendFormCrearVale(){
     formCreateVale.cantidad_inicial = eurosToCents(formCreateVale.cantidad_inicial)
     formCreateVale.cantidad_actual = eurosToCents(formCreateVale.cantidad_actual)
+    // console.log(formCreateVale)
     router.post(route('vales.store'), formCreateVale, {
         onSuccess: () => {
             modalCrearVale.value = false;
