@@ -49,7 +49,15 @@ const dropZoneRef = ref(null)
 
 // const EstadoshowModalProductos = ref(false)
 // Datos de ejemplo para vales de crédito
-const garantiaData = computed(() => page.props?.garantiaData ?? []);
+// const garantiaData = computed(() => page.props?.garantiaData ?? []);
+const garantiaDataUnfiltered =  computed(() => page.props?.garantiaData ?? []);
+const garantiaData = computed(() => {
+    return garantiaDataUnfiltered.value.map(item => ({
+        ...item,
+        usuario_registra: item.user ? item.user.name : 'N/A' // Ajusta 'name' al atributo correcto del modelo User
+    }))
+});
+
 
 // Configuración de la tabla
 const tableHeaders = [
@@ -114,7 +122,7 @@ function modalCrearGarantia(){
 
 
 function sendFormCrearGarantia(){
-    router.post(route('garantia.store'), formCrearGarantia, {
+    router.post(route('app.garantia.store'), formCrearGarantia, {
         onSuccess: () => {
             Swal.fire({
                 toast: true,
@@ -213,7 +221,7 @@ function showModalEditar(item){
 
 function sendFormEditarGarantia(){
     //enviar
-    router.put(route('garantia.update',formEditarGarantia.id), formEditarGarantia, {
+    router.put(route('app.garantia.update',formEditarGarantia.id), formEditarGarantia, {
         onSuccess: () => {
             Swal.fire({
                 toast: true,
@@ -276,7 +284,7 @@ function showModalEditarPdf(item){
 
 function sendFormEditarPdf(){
     console.log(formEditarPdf)
-    router.post(route('garantia.update.pdf',formEditarPdf.id), formEditarPdf, {
+    router.post(route('app.garantia.update.pdf',formEditarPdf.id), formEditarPdf, {
         onSuccess: () => {
             Swal.fire({
                 toast: true,
@@ -339,7 +347,7 @@ function showModalEditarImg(item){
 
 function sendFormEditarImg(){
     console.log(formEditarImg)
-    router.post(route('garantia.update.img',formEditarImg.id), formEditarImg, {
+    router.post(route('app.garantia.update.img',formEditarImg.id), formEditarImg, {
         onSuccess: () => {
             Swal.fire({
                 toast: true,
@@ -401,7 +409,7 @@ function sendFormEditarImg(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Gestion de garantias
                         </h1>
-                        <a :href="route('dashboard')"
+                        <a :href="route('app.dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 " />
@@ -430,7 +438,7 @@ function sendFormEditarImg(){
                             class="space-y-4 my-11"
                             :headers="tableHeaders" 
                             :items="garantiaData"
-                            :search-field="['telefono','nombre','matricula','referencias']" 
+                            :search-field="['telefono','nombre','matricula','referencias','usuario_registra']" 
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                             :loading="false"

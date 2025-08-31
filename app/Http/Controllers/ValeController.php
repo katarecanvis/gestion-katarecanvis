@@ -7,7 +7,7 @@ use Illuminate\Queue\RedisQueue;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 use App\Models\Vale;
-class ValeController extends Controller
+class ValeController extends BaseController
 {
     /**
      * Display a listing of the resource.
@@ -18,8 +18,9 @@ class ValeController extends Controller
     public function Index()
     {
         //
+        // return Inertia::render('Vales/Index', ['valesData' => Vale::orderBy('id', 'desc')->get()]);
+        return $this->inertia('Vales/Index', ['valesData' => Vale::orderBy('id', 'desc')->get()],true); // true => usa Administrador/Vales/Index si es admin
 
-        return Inertia::render('Vales/Index', ['valesData' => Vale::orderBy('id', 'desc')->get()]);
     }
 
    
@@ -182,6 +183,8 @@ class ValeController extends Controller
         //
 
         $vale = Vale::findOrFail($id);
-        return Inertia::render('Vales/Print',['valeData' => $vale]);
+        // return Inertia::render('Vales/Print',['valeData' => $vale]);
+        return $this->inertia('Vales/Print',['valeData' => $vale],true);
+
     }
 }

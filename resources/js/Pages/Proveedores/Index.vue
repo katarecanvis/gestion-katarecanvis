@@ -70,7 +70,7 @@ function filtrarProveedores(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Enlaces de Plataformas de Recambios
                         </h1>
-                        <a :href="route('dashboard')" class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
+                        <a :href="route('app.dashboard')" class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component
                                 :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 "

@@ -42,9 +42,14 @@ const pedidosData = computed(() => page.props?.pedidosData ?? []);
 const pedidosFiltrados = computed(() => {
   return pedidosData.value.map(pedido => ({
     ...pedido,
-    referencias_search: pedido.referencias?.map(r => r.nombre).join(' ') ?? ''
+    referencias_search: pedido.referencias?.map(r => r.nombre).join(' ') ?? '',
+    usuario_registra: pedido.user ? pedido.user.name : 'N/A' // Ajusta 'name' al atributo correcto del modelo User
   }));
 });
+
+
+
+
 // Configuración de la tabla
 const tableHeaders = [
     { text: 'ID', value: 'id', sortable: true },
@@ -120,7 +125,7 @@ function sendFormEditarPedido(){
     // payload.referencias = ref_en_cents;
 
     // console.log(payload)    
-    router.post(route('pedido.update', payload.id), payload, {
+    router.post(route('app.pedido.update', payload.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
 
@@ -259,7 +264,7 @@ function sendFormCrearPedido(){
     // payload.referencias = ref_en_cents;
 
     // console.log(payload)    
-    router.post(route('pedido.store'), payload, {
+    router.post(route('app.pedido.store'), payload, {
         onSuccess: () => {
             modalCrearPedido.value = false;
             Swal.fire({
@@ -307,7 +312,7 @@ function modalShowEliminar(item){
 }
 
 function sendFormEliminarPedido(){
-    router.post(route('pedido.delete',formEliminarPedido.id), formEliminarPedido, {
+    router.post(route('app.pedido.delete',formEliminarPedido.id), formEliminarPedido, {
         onSuccess: () => {
             EstadoModalEliminarPedido.value = false;
             Swal.fire({
@@ -354,7 +359,7 @@ function ModalConfirmarPedido(item){
 }
 
 function sendFormConfirmarPedido(){
-    router.put(route('pedido.upadate.confirmacion',formCambiarEstado.id), formCambiarEstado, {
+    router.put(route('app.pedido.upadate.confirmacion',formCambiarEstado.id), formCambiarEstado, {
         onSuccess: () => {
             EstadoModalConfirmarPedido.value = false;
             Swal.fire({
@@ -421,7 +426,7 @@ function sendFormConfirmarPedido(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Gestion de pedidos
                         </h1>
-                        <a :href="route('dashboard')"
+                        <a :href="route('app.dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 " />
@@ -430,28 +435,29 @@ function sendFormConfirmarPedido(){
                     </div>
 
                     <hr>
-                    <div class="flex justify-between items-center pt-2">
+                    
+                    <div class="md:flex md:justify-between items-center pt-2">
                         <!-- Botón Crear pedido a la izquierda -->
                         <button
-                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-3 px-4 rounded inline-flex items-center"
+                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-2  rounded inline-flex items-center my-2 "
                             @click="modalCrearPedido = true"
                         >
                             <span>Crear pedido</span>
                         </button>
                         
                         <!-- Links a la derecha -->
-                        <div class="flex space-x-2">
+                        <div class="md:flex md:space-x-2 sm:grid sm:grid-cols-1 ">
                             <Link 
-                                :href="route('pedidos.confirmados.index')"
-                                class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md"
+                                :href="route('app.pedidos.confirmados.index')"
+                                class="bg-green-500 hover:bg-green-700 text-white font-bold rounded inline-flex items-center transition shadow-md py-2 px-4"
                             >
                                 <span>Pedidos confirmados</span>
                                 <svg class="ml-2 h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                             </Link>
 
                             <Link 
-                                :href="route('pedidos.rangeSearch')"
-                                class="bg-cyan-400 hover:bg-cyan-600 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md"
+                                :href="route('app.pedidos.rangeSearch')"
+                                class="bg-cyan-400 hover:bg-cyan-600 text-white font-bold rounded inline-flex items-center transition shadow-md py-2 px-3 md:mt-0 mt-2"
                             >
                                 <span>Buscar por rango de fecha</span>
                                 <component :is="CalendarDaysIcon" class="w-5 h-5 ml-2 text-white" />
@@ -474,7 +480,7 @@ function sendFormConfirmarPedido(){
                             class="space-y-4 my-11"
                             :headers="tableHeaders" 
                             :items="pedidosFiltrados"
-                            :search-field="['proveedor','nombre_cliente','telefono_cliente','referencias_search']"
+                            :search-field="['proveedor','nombre_cliente','telefono_cliente','referencias_search','usuario_registra']"
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                             :loading="false"

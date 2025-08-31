@@ -20,4 +20,15 @@ class Garantia extends Model
         'created_at',
         'usuario_registra',
     ];
+
+    /**
+     * Relación: Un usuario puede registrar muchas garantias.
+     * El campo local es 'usuario_registra' (email del usuario que registra el pedido)
+     * El campo foráneo es 'email' en la tabla/modelo User.
+    */
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'usuario_registra', 'email');
+    }
+
 }

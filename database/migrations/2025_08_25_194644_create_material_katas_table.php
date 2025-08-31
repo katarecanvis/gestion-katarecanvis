@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Ramsey\Uuid\Exception\DceSecurityException;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('material_katas', function (Blueprint $table) {
+            $table->id();
+            $table->string('articulo');
+            $table->text('descripcion')->nullable();
+            $table->integer('cantidad_aproximada')->default(0);
+            $table->string('usuario_registra')->nullable();
+            $table->integer('confirmado')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('material_katas');
+    }
+};

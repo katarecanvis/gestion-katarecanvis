@@ -86,7 +86,7 @@ function toggleSelectAll(e) {
 
 function confirmarEliminacion(){
     console.log(selectedItems.value);
-    router.post(route('presupuesto.delete.varios'), selectedItems.value, {
+    router.post(route('app.presupuesto.delete.varios'), selectedItems.value, {
         onSuccess: () => {
             Swal.fire({
                 toast: true,
@@ -182,7 +182,7 @@ function addReferenciaEditar() {
 }
 
 function sendFormEditarPresupuesto(){
-    router.put(route('presupuesto.update',formEditarPresupuesto.id), formEditarPresupuesto, {
+    router.put(route('app.presupuesto.update',formEditarPresupuesto.id), formEditarPresupuesto, {
         onSuccess: () => {
             Swal.fire({
                 toast: true,
@@ -248,7 +248,7 @@ function removeProducto(index){
 }
 
 function sendFormCrearPresupuesto(){
-    router.post(route('presupuesto.store'), formCrearPresupuesto, {
+    router.post(route('app.presupuesto.store'), formCrearPresupuesto, {
         onSuccess: () => {
             Swal.fire({
                 toast: true,
@@ -319,7 +319,7 @@ function sendFormCrearPresupuesto(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Gestion de presupuestos / referencias
                         </h1>
-                        <a :href="route('dashboard')"
+                        <a :href="route('app.dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 " />

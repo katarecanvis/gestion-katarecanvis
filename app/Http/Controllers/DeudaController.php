@@ -6,7 +6,7 @@ use App\Models\Deuda;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
-class DeudaController extends Controller
+class DeudaController extends BaseController
 {
     /**
      * Display a listing of the resource.
@@ -14,7 +14,9 @@ class DeudaController extends Controller
     public function index()
     {
         //
-        return Inertia::render('Deudas/Index', ['deudasData' => Deuda::orderBy('id', 'desc')->get()]);
+        // return Inertia::render('Deudas/Index', ['deudasData' => Deuda::orderBy('id', 'desc')->get()]);
+        return $this->inertia('Deudas/Index', ['deudasData' => Deuda::orderBy('id', 'desc')->get()],true);
+
     }
 
     /**

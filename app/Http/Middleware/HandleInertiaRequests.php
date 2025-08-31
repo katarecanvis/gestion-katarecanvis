@@ -39,6 +39,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'successToast'  =>  fn () => $request->session()->get('successToast'),
                 'errorToast'  =>  fn () => $request->session()->get('errorToast'),
+                'errorPermisos' => fn () => $request->session()->get('errorPermisos'),
             ],
             'mensajeExito' => fn () => $request->session()->get('mensajeExito'),
             'successConfirmacion'  =>  fn () => $request->session()->get('successConfirmacion'),

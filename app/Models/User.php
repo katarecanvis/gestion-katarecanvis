@@ -21,7 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'tipo_perfil'
+        'tipo_perfil',
     ];
 
     /**
@@ -52,4 +52,33 @@ class User extends Authenticatable
     {
         return $this->hasMany(\App\Models\Pedido::class, 'usuario_registra', 'email');
     }
+
+    /**
+     * Relación: Un usuario puede registrar muchas garantias.
+     * El campo local es 'email' (de User) y el campo foráneo en Garantia es 'usuario_registra'.
+     */
+    public function garantia()
+    {
+        return $this->hasMany(\App\Models\Garantia::class, 'usuario_registra', 'email');
+    }
+
+    /**
+     * Relación: Un usuario puede registrar muchos abonos.
+     * El campo local es 'email' (de User) y el campo foráneo en Abono es 'usuario_registra'.
+     */
+    public function abono()
+    {
+        return $this->hasMany(\App\Models\Abono::class, 'usuario_registra', 'email');
+    }
+
+    /**
+     * Relación: Un usuario puede registrar muchos materiales.
+     * El campo local es 'email' (de User) y el campo foráneo en MaterialKata es 'usuario_registra'.
+     */
+    public function materialkata()
+    {
+        return $this->hasMany(\App\Models\MaterialKata::class, 'usuario_registra', 'email');
+    }
+
+    
 }

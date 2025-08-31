@@ -8,7 +8,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
 
-class PedidoController extends Controller
+class PedidoController extends BaseController
 {
     protected $proovedoresArray = [
         "Docnet",
@@ -42,12 +42,14 @@ class PedidoController extends Controller
      */
     public function index()
     {
-        $pedidosData = Pedido::where('created_at', '>=', now()->subMonth())
+        $pedidosData = Pedido::where('created_at', '>=', now()->subMonths(3))
             ->where('confirmado',0)
             ->orderBy('id', 'desc')
+            ->with('user')
             ->get();
+        // return Inertia::render('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
+        return $this->inertia('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray],true);
 
-        return Inertia::render('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
 
     }
 
@@ -212,9 +214,12 @@ class PedidoController extends Controller
     {
         $pedidosData = Pedido::where('created_at', '>=', now()->subMonth())
         ->orderBy('id', 'desc')
+        ->with('user')
         ->get();
 
-        return Inertia::render('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
+        // return Inertia::render('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
+        return $this->inertia('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray],true);
+
     }
 
     
@@ -227,9 +232,15 @@ class PedidoController extends Controller
                 'hasta' => 'required|date',
             ]);
             
-            return redirect()
-            ->route('pedidos.rangeSearch.result', $validated) // pasa ?desde=...&hasta=...
-            ->with('successToast', 'Mostrando resultado.');
+            if(Auth::user()->tipo_perfil === 'admin'){
+                return redirect()
+                ->route('admin.pedidos.rangeSearch.result', $validated) // pasa ?desde=...&hasta=...
+                ->with('successToast', 'Mostrando resultado.');
+            }else{
+                return redirect()
+                ->route('app.pedidos.rangeSearch.result', $validated) // pasa ?desde=...&hasta=...
+                ->with('successToast', 'Mostrando resultado.');
+            }
             
             // $pedidosData = Pedido::whereBetween('created_at', [$request->desde, $request->hasta])
             // ->orderBy('id', 'desc')
@@ -261,14 +272,21 @@ class PedidoController extends Controller
 
         $pedidosData = Pedido::whereBetween('created_at', [$request->desde, $request->hasta])
         ->orderBy('id', 'desc')
+        ->with('user')
         ->get();
 
-        return Inertia::render('Pedidos/RangeSearch', [
+        // return Inertia::render('Pedidos/RangeSearch', [
+        //     'pedidosData'   => $pedidosData,
+        //     'successToast'  => session('successToast'),
+        //     'proveedores' => $this->proovedoresArray
+        // ]);
+
+        return $this->inertia('Pedidos/RangeSearch', [
             'pedidosData'   => $pedidosData,
-            'successToast'  => session('successToast'),
-            'proveedores' => $this->proovedoresArray
-        ]);
-        // return Inertia::render('Pedidos/RangeSearch', ['proveedores' => $this->proovedoresArray]);
+                'successToast'  => session('successToast'),
+                'proveedores' => $this->proovedoresArray
+        ],true);
+
     }
 
 
@@ -280,9 +298,12 @@ class PedidoController extends Controller
         $pedidosData = Pedido::where('created_at', '>=', now()->subMonths(3))
         ->where('confirmado',1)
         ->orderBy('id', 'desc')
+        ->with('user')
         ->get();
 
-        return Inertia::render('Pedidos/Confirmados', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
+        // return Inertia::render('Pedidos/Confirmados', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
+        return $this->inertia('Pedidos/Confirmados', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray],true);
+
     }
 
 
@@ -296,9 +317,16 @@ class PedidoController extends Controller
                 'hasta' => 'required|date',
             ]);
             
-            return redirect()
-            ->route('pedidos.confirmados.rangeSearch.result', $validated) // pasa ?desde=...&hasta=...
-            ->with('successToast', 'Mostrando resultado.');
+            if(Auth::user()->tipo_perfil === 'admin'){
+                return redirect()
+                ->route('admin.pedidos.confirmados.rangeSearch.result', $validated) // pasa ?desde=...&hasta=...
+                ->with('successToast', 'Mostrando resultado.');
+            }else{
+                return redirect()
+                ->route('app.pedidos.confirmados.rangeSearch.result', $validated) // pasa ?desde=...&hasta=...
+                ->with('successToast', 'Mostrando resultado.');
+            }
+           
             
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -327,13 +355,19 @@ class PedidoController extends Controller
         ->where('confirmado',1)
         ->get();
  
-        return Inertia::render('Pedidos/Confirmados', [
+        // return Inertia::render('Pedidos/Confirmados', [
+        //     'pedidosData'   => $pedidosData,
+        //     'successToast'  => session('successToast'),
+        //     'proveedores' => $this->proovedoresArray
+        // ]);
+
+        return $this->inertia('Pedidos/Confirmados', [
             'pedidosData'   => $pedidosData,
             'successToast'  => session('successToast'),
             'proveedores' => $this->proovedoresArray
-        ]);
+        ],true);
 
-        // return Inertia::render('Pedidos/RangeSearch', ['proveedores' => $this->proovedoresArray]);
+
     }
 
 

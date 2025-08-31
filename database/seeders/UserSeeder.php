@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->count(count: 1)->create();
+        User::factory()->count(count: 2)->create();
 
     }
 }

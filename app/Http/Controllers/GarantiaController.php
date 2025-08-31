@@ -9,7 +9,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-class GarantiaController extends Controller
+class GarantiaController extends BaseController
 {
     /**
      * Display a listing of the resource.
@@ -44,8 +44,9 @@ class GarantiaController extends Controller
             "MSMC",
             "EA Alliance",
         ];
-        
-        return Inertia::render('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->get(),'proveedores' => $proovedoresArray]);
+
+        // return Inertia::render('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->get(),'proveedores' => $proovedoresArray]);
+        return $this->inertia('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->with('user')->get(),'proveedores' => $proovedoresArray],true);
 
     }
 

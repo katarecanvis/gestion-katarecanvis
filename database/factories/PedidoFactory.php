@@ -19,8 +19,6 @@ class PedidoFactory extends Factory
     public function definition(): array
     {
         $faker = $this->faker;
-
-
         return [
             'proveedor' => $faker->company(),
             'telefono_cliente' => $faker->numerify('6########'),
@@ -44,7 +42,6 @@ class PedidoFactory extends Factory
             'paga_senial' => $faker->numberBetween(25000,  50000),
             'confirmado' => $faker->boolean(),
             'created_at' => $faker->dateTimeBetween('2025-01-01', '2025-12-31')->format('Y-m-d H:i:s'),
-
         ];
     }
 }

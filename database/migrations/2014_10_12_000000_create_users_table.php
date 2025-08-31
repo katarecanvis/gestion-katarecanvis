@@ -17,7 +17,10 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->integer('tipo_perfil')->default(2)->comment('[1 = administracion, 2 = taller]');
+            $table->enum('tipo_perfil', ['admin','user'])->default('user')->comment('[admin = administracion, user= taller]');
+
+            // $table->integer('tipo_perfil')->default(1)->comment('[0 = administracion, 1 = taller]');
+            // $table->string('tipo_perfil')->default('user')->comment('[admin = administracion, user= taller]');
             $table->rememberToken();
             $table->timestamps();
         });

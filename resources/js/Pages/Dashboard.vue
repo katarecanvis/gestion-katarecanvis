@@ -3,6 +3,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
 import { Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
 import { 
     CurrencyDollarIcon, 
@@ -12,8 +14,12 @@ import {
     DocumentTextIcon,
     ExclamationTriangleIcon,
     CheckCircleIcon,
-    CurrencyEuroIcon
+    CurrencyEuroIcon,
+    InboxStackIcon
 } from '@heroicons/vue/24/outline'
+
+const page = usePage();
+const errorPermisos =  computed(() => page.props.flash?.errorPermisos);
 
 //reactive -> para formularios
 //ref --> variables con `.value`
@@ -24,51 +30,58 @@ const items = [
         title: 'Listado de Proveedores',
         description: 'Administra los proveedores disponibles y activos en la empresa',
         action: 'Ver Proveedores',
-        link: route('proveedoresList'),
+        link: route('app.proveedoresList'),
         icon: UsersIcon
     },
     {
         title: 'Vales de Crédito',
         description: 'Genera vales de crédito para los clientes',
         action: 'Ver Vales',
-        link: route('vales.index'),
+        link: route('app.vales.index'),
         icon: CurrencyDollarIcon
     },
     {
         title: 'Pizarra Virtual Deudas',
         description: 'Inserta y gestiona deudas de clientes morosos',
         action: 'Ver Morosos',
-        link: route('deudas.index'),
+        link: route('app.deudas.index'),
         icon: ExclamationTriangleIcon
     },
     {
         title: 'Gestión de Presupuestos',
         description: 'Administra solicitudes y referencias de clientes',
         action: 'Registrar Solicitud',
-        link: route('presupuesto.index'),
+        link: route('app.presupuesto.index'),
         icon: DocumentTextIcon
     },
     {
         title: 'Gestión de Garantías',
         description: 'Registra y actualiza las garantías de productos',
         action: 'Registrar Garantía',
-        link: route('garantia.index'),
+        link: route('app.garantia.index'),
         icon: CheckCircleIcon
     },
     {
         title: 'Gestión de Pedidos',
         description: 'Registra y administra pedidos de clientes y proveedores',
         action: 'Registrar Pedido',
-        link: route('pedidos.index'),
+        link: route('app.pedidos.index'),
         icon: ClipboardDocumentListIcon
     },
-{
+    {
         title: 'Gestión de Abonos',
         description: 'Registra y administra abonos realizados',
         action: 'Registrar Abono',
-        link: route('abonos.index'),
-        // link: '#',
+        link: route('app.abonos.index'),
         icon: CurrencyEuroIcon
+    },
+    {
+        title: 'Material Kata',
+        description: 'Registra y administra el material de kata',
+        action: 'Registrar meterial',
+        link: route('app.MaterialKata.index'),
+        // link: '#',
+        icon: InboxStackIcon
     },
 ]
 </script>
@@ -79,15 +92,17 @@ const items = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Inicio</h2>
         </template>
-
         <div class="py-12">
-
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight mt-1 py-2 my-1 ">Bienvenido  {{ $page.props.auth.user.name }}.</h2>
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <div v-if="errorPermisos" class="bg-red-100 text-red-800 p-4 rounded mb-4 ">
+                        {{ errorPermisos }}
+                    </div>
                     <h2 class="font-semibold text-xl text-gray-800 leading-tight  py-2  mb-3">¿Qué quieres hacer hoy?</h2>
                     <div class="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-1 gap-6 py-6 ">
                         <!-- Card Component Example -->
+                        <!-- error -->
                         <div>
                             <a
                                 :href="items[0].link"

@@ -44,7 +44,8 @@ const pedidosData = computed(() => page.props?.pedidosData ?? []);
 const pedidosFiltrados = computed(() => {
   return pedidosData.value.map(pedido => ({
     ...pedido,
-    referencias_search: pedido.referencias?.map(r => r.nombre).join(' ') ?? ''
+    referencias_search: pedido.referencias?.map(r => r.nombre).join(' ') ?? '',
+    usuario_registra: pedido.user ? pedido.user.name : 'N/A'
   }));
 });
 
@@ -128,7 +129,7 @@ function sendFormEditarPedido(){
     };
 
     // console.log(payload)    
-    router.post(route('pedido.update', payload.id), payload, {
+    router.post(route('app.pedido.update', payload.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
 
@@ -220,7 +221,7 @@ function modalShowEliminar(item){
 }
 
 function sendFormEliminarPedido(){
-    router.post(route('pedido.delete',formEliminarPedido.id), formEliminarPedido, {
+    router.post(route('app.pedido.delete',formEliminarPedido.id), formEliminarPedido, {
         onSuccess: () => {
             EstadoModalEliminarPedido.value = false;
             Swal.fire({
@@ -267,7 +268,7 @@ function ModalConfirmarPedido(item){
 }
 
 function sendFormConfirmarPedido(){
-    router.put(route('pedido.upadate.confirmacion',formCambiarEstado.id), formCambiarEstado, {
+    router.put(route('app.pedido.upadate.confirmacion',formCambiarEstado.id), formCambiarEstado, {
         onSuccess: () => {
             EstadoModalConfirmarPedido.value = false;
             Swal.fire({
@@ -321,7 +322,7 @@ const formBuscar = reactive({
 })
 
 function buscarPorRango(){
-    router.post(route('pedidos.confirmados.rangeSearch.post'), formBuscar, {
+    router.post(route('app.pedidos.confirmados.rangeSearch.post'), formBuscar, {
         onSuccess: () => {
 
             Swal.fire({
@@ -378,7 +379,7 @@ function buscarPorRango(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Gestion de pedidos [Pedidos confirmados]
                         </h1>
-                        <a :href="route('pedidos.index')"
+                        <a :href="route('app.pedidos.index')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 " />
@@ -425,7 +426,7 @@ function buscarPorRango(){
                                 class="space-y-2"
                                 :headers="tableHeaders" 
                                 :items="pedidosFiltrados"
-                                :search-field="['proveedor','nombre_cliente','telefono_cliente','referencias_search']"
+                                :search-field="['proveedor','nombre_cliente','telefono_cliente','referencias_search','usuario_registra']"
                                 :search-value="searchQuery"
                                 :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                                 :loading="false"

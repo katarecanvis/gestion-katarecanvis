@@ -34,7 +34,13 @@ const EstadoshowModalEliminar = ref(false)
 const EstadoshowModalEstado = ref(false)
 
 // Datos de ejemplo para vales de crédito
-const abonosData = computed(() => page.props?.abonosData ?? []);
+const garantiaDataUnfiltered = computed(() => page.props?.abonosData ?? []);
+const abonosData = computed(() => {
+  return garantiaDataUnfiltered.value.map(abono => ({
+    ...abono,
+    usuario_registra: abono.user ? abono.user.name : 'N/A' // Ajusta 'name' al atributo correcto del modelo User
+  }));
+});
 
 // Configuración de la tabla
 const tableHeaders = [
@@ -90,7 +96,7 @@ function sendFormEditarAbono(){
         valor_casco: eurosToCents(formEditarAbono.valor_casco)
     };
 
-    router.post(route('abono.update',payload.id), payload, {
+    router.post(route('app.abono.update',payload.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
             Swal.fire({
@@ -129,7 +135,7 @@ function showModalEliminar(item){
 }
 
 function sendFormEliminarAbono(){
-    router.post(route('abono.destroy', formEliminarAbono.id), formEliminarAbono, {
+    router.post(route('app.abono.destroy', formEliminarAbono.id), formEliminarAbono, {
         onSuccess: () => {
             EstadoshowModalEliminar.value = false;
             Swal.fire({
@@ -169,7 +175,7 @@ function showModalEstado(item){
 }
 
 function sendFormEditarEstadoAbono(){
-    router.post(route('abono.update.estado',formEditarEstado.id), formEditarEstado, {
+    router.post(route('app.abono.update.estado',formEditarEstado.id), formEditarEstado, {
         onSuccess: () => {
             EstadoshowModalEstado.value = false;
             Swal.fire({
@@ -217,7 +223,7 @@ function sendFormCrearAbono(){
         valor_casco: eurosToCents(formCreateAbono.valor_casco)
     };
 
-    router.post(route('abono.store'), payload, {
+    router.post(route('app.abono.store'), payload, {
         onSuccess: () => {
             modalCrearAbono.value = false;
             Swal.fire({
@@ -267,7 +273,7 @@ function sendFormCrearAbono(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Gestion de abonos
                         </h1>
-                        <a :href="route('dashboard')"
+                        <a :href="route('app.dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 " />

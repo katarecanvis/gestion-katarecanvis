@@ -20,21 +20,22 @@ const printPage = () => {
 </script>
 
 <template>
-   
-
     <!-- <Head title="Imprimir vale " /> -->
     <Head :title="`Imprimir vale #${page.props.valeData.codigo_vale}`"  />
     <PrintLayout>
-        <div class="max-w-9xl mx-auto sm:px-4 lg:px-8">
+        <div class="max-w-9xl mx-auto sm:px-4 mt-0">
             <!-- <h2 class="font-semibold text-xl text-gray-800 leading-tight mt-1 py-2 my-1 ">Bienvenido  {{ $page.props.auth.user.name }}.</h2> -->
-            <div class="sm:rounded-lg h-[100%]" style=" min-height: 240mm;">
+            <!-- <div class="sm:rounded-lg h-[100%]" style=" min-height: 240mm;"> -->
+            <div class="sm:rounded-lg h-[100%]" >
                 <!-- <h2 class="font-semibold text-xl text-gray-800 leading-tight  py-2  mb-3">¿Qué quieres hacer hoy?</h2> -->
                 <!-- Invoice -->
-                <div class=" px-4 sm:px-6  mx-auto my-4 sm:my-10">
-                    <div class="sm:w-11/12 lg:w-9/10 mx-auto">
+                <!-- <div class=" px-4 sm:px-6  mx-auto my-4 sm:my-10"> -->
+                <div class=" ">
+                    <!-- <div class="sm:w-11/12 lg:w-9/10 mx-auto"> -->
+                    <div class="mt-[-50px]">
                         <!-- Card -->
                         <!-- <div class="flex flex-col p-4 sm:p-10 bg-white shadow-md rounded-xl dark:bg-neutral-800"> -->
-                        <div class="flex flex-col p-4 sm:p-0 md:p-10 md:bg-white md:shadow-md rounded-xl dark:bg-neutral-800">
+                        <div class="flex flex-col sm:p-0 md:p-10 md:bg-white md:shadow-md rounded-xl dark:bg-neutral-800">
                             <!-- Grid -->
                             <div class="flex justify-between">
                                 <div>
@@ -63,7 +64,7 @@ const printPage = () => {
                             <!-- End Grid -->
 
                             <!-- Grid -->
-                            <div class="mt-8 grid grid-cols-1 sm:grid-cols-[30%_60%] gap-3">
+                            <div class=" grid grid-cols-1 sm:grid-cols-[30%_60%] gap-3">
                                 <!-- Col -->
                                 <div>
                                     <h3 class="text-xl font-semibold text-gray-800 dark:text-neutral-200">Cliente:</h3>
@@ -75,7 +76,7 @@ const printPage = () => {
                                 </div>
 
                                 <!-- Col -->
-                                <div class="sm:text-end space-y-2">
+                                <div class="sm:text-end">
                                     <!-- Grid -->
                                     <div class="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-2">
                                         <dl class="grid sm:grid-cols-5 gap-x-3">
@@ -101,7 +102,7 @@ const printPage = () => {
                                 </div>
                             </div> -->
                             <!-- End Table -->
-                            <div class="mt-8 grid grid-cols-2 md:grid-cols-3 text-lg">
+                            <div class=" grid grid-cols-2 md:grid-cols-3 text-lg">
                                 <div class="">
                                     <p class="w-full">Cantidad inicial: </p>
                                     <p class="w-full">{{ $page.props.valeData.cantidad_inicial / 100 }}€</p>
@@ -118,7 +119,7 @@ const printPage = () => {
                             </div>
 
 
-                            <div class="mt-8 sm:mt-12">
+                            <div class="sm:mt-8">
                                 <h4 class="text-lg font-semibold text-gray-800 dark:text-neutral-200">Muchas gracias♥️!</h4>
                                 <p class="text-gray-500 dark:text-neutral-500">
                                     Si tiene alguna pregunta sobre este vale, utilice la siguiente información de contacto:
@@ -136,7 +137,7 @@ const printPage = () => {
                         <!-- End Card -->
 
                         <!-- Buttons -->
-                        <div class="mt-6 flex justify-end gap-x-3 md:block  sm:flex sm:hidden">
+                        <div class="flex justify-end gap-x-3 md:block  sm:flex sm:hidden">
                             <!-- <a class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-2xs hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-gray-50 dark:bg-transparent dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800"
                                 href="#">
                                 <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -148,7 +149,7 @@ const printPage = () => {
                                 </svg>
                                 Invoice PDF
                             </a> -->
-                            <button @click="printPage" class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-hidden focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
+                            <button @click="printPage" class="py-2 px-3 my-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-hidden focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
                                 type="button">
                                 <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

@@ -6,7 +6,7 @@ use App\Models\Presupuesto;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-class PresupuestoController extends Controller
+class PresupuestoController extends BaseController
 {
     /**
      * Display a listing of the resource.
@@ -14,7 +14,9 @@ class PresupuestoController extends Controller
     public function index()
     {
         //
-        return Inertia::render('Presupuestos/Index', ['presupuestoData' => Presupuesto::orderBy('id', 'desc')->get()]);
+        // return Inertia::render('Presupuestos/Index', ['presupuestoData' => Presupuesto::orderBy('id', 'desc')->get()]);
+        return $this->inertia('Presupuestos/Index',['presupuestoData' => Presupuesto::orderBy('id', 'desc')->get()],true);
+
 
     }
 

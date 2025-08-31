@@ -12,6 +12,7 @@ use Database\Seeders\ValeSeeder;
 use Database\Seeders\PresupuestoSeeder;
 use Database\Seeders\GarantiaSeeder;
 use Database\Seeders\AbonoSeeder;
+use Database\Seeders\MaterialKataSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -35,6 +36,7 @@ class DatabaseSeeder extends Seeder
             PresupuestoSeeder::class,
             GarantiaSeeder::class,
             AbonoSeeder::class,
+            MaterialKataSeeder::class,
         ]);
     }
 }

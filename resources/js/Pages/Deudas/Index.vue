@@ -142,7 +142,7 @@ function sendformEditarDeuda(){
         cantidad_actual: Number(formEditarDeuda.cantidad_actual) || 0,
     };
 
-    router.put(route('deuda.update',formEditarDeuda.id), payload, {
+    router.put(route('app.deuda.update',formEditarDeuda.id), payload, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
             Swal.fire({
@@ -273,7 +273,7 @@ function sendFormCrearDeuda(){
         cantidad_actual: Number(formCreateDeuda.cantidad_actual) || 0,
     };
 
-    router.post(route('deuda.store'), payload, {
+    router.post(route('app.deuda.store'), payload, {
         onSuccess: () => {
             modalCrearDeuda.value = false;
             Swal.fire({
@@ -329,7 +329,7 @@ function sendFormCrearDeuda(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Gestion de deudas
                         </h1>
-                        <a :href="route('dashboard')"
+                        <a :href="route('app.dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 " />

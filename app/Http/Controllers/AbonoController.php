@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
-class AbonoController extends Controller
+class AbonoController extends BaseController
 {
     protected $proovedoresArray = [
         "Docnet",
@@ -42,9 +42,11 @@ class AbonoController extends Controller
     public function index()
     {
         $abonosData = Abono::orderBy('id', 'desc')
-            ->get();
-
-        return Inertia::render('Abonos/Index', ['abonosData' => $abonosData, 'proveedores' => $this->proovedoresArray]);
+        ->with('user')
+        ->get();
+        // return Inertia::render('Abonos/Index', ['abonosData' => $abonosData, 'proveedores' => $this->proovedoresArray]);
+        return $this->inertia('Abonos/Index', ['abonosData' => $abonosData,'proveedores' => $this->proovedoresArray],true);
+        
     }
 
     /**

@@ -98,7 +98,7 @@ function showModalEditar(vale){
 function sendFormEditarVale(){
     formEditarVale.cantidad_inicial = eurosToCents(formEditarVale.cantidad_inicial)
     formEditarVale.cantidad_actual = eurosToCents(formEditarVale.cantidad_actual)
-    router.put(route('vales.update',formEditarVale.id), formEditarVale, {
+    router.put(route('app.vales.update',formEditarVale.id), formEditarVale, {
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
             Swal.fire({
@@ -143,7 +143,7 @@ function showModalEliminar(vale){
 
 function sendFormEliminarVale(){
 
-    router.post(route('vales.delete',formEliminarVale.id), formEliminarVale, {
+    router.post(route('app.vales.delete',formEliminarVale.id), formEliminarVale, {
         onSuccess: () => {
             console.log('eliminado');
             EstadoshowModalEliminar.value = false;
@@ -190,7 +190,7 @@ function showModalEstado(vale){
 
 function sendFormEditarEstadoVale(vale){
 
-    router.put(route('vales.update.estado',formEditarEstado.id), formEditarEstado, {
+    router.put(route('app.vales.update.estado',formEditarEstado.id), formEditarEstado, {
         onSuccess: () => {
             EstadoshowModalEstado.value = false;
             Swal.fire({
@@ -233,8 +233,7 @@ const formCreateVale = reactive({
 function sendFormCrearVale(){
     formCreateVale.cantidad_inicial = eurosToCents(formCreateVale.cantidad_inicial)
     formCreateVale.cantidad_actual = eurosToCents(formCreateVale.cantidad_actual)
-    // console.log(formCreateVale)
-    router.post(route('vales.store'), formCreateVale, {
+    router.post(route('app.vales.store'), formCreateVale, {
         onSuccess: () => {
             modalCrearVale.value = false;
             Swal.fire({
@@ -282,7 +281,7 @@ function sendFormCrearVale(){
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
                             Gestion de vales de crédito
                         </h1>
-                        <a :href="route('dashboard')"
+                        <a :href="route('app.dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">
                             <component :is="ArrowLeftIcon"
                                 class="h-12 w-8 mx-3 text-orange-600 hover:text-orange-700 " />
@@ -390,7 +389,7 @@ function sendFormCrearVale(){
                                                 </MenuItem>
 
                                                 <a 
-                                                    :href="route('vale.imprimir', item.id)" 
+                                                    :href="route('app.vale.imprimir', item.id)" 
                                                     target="_blank"
                                                     class="block w-full px-4 py-2 text-left text-sm hover:bg-gray-200"
                                                 >
