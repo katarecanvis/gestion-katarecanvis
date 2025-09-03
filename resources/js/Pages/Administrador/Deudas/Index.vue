@@ -32,7 +32,14 @@ const EstadoshowModalEditar  = ref(false)
 
 // const EstadoshowModalProductos = ref(false)
 // Datos de ejemplo para vales de crédito
-const deudasData = computed(() => page.props?.deudasData ?? []);
+// const deudasData = computed(() => page.props?.deudasData ?? []);
+const deudasDataUnfiltered =  computed(() => page.props?.deudasData ?? []);
+const deudasData = computed(() => {
+    return deudasDataUnfiltered.value.map(item => ({
+        ...item,
+        usuario_registra: item.user ? item.user.name : 'N/A' // Ajusta 'name' al atributo correcto del modelo User
+    }))
+});
 
 // Configuración de la tabla
 const tableHeaders = [
@@ -45,7 +52,7 @@ const tableHeaders = [
     // { text: 'Fecha Vencimiento', value: 'fecha_vencimiento', sortable: true },
     { text: 'Estado', value: 'estado_deuda', sortable: true },
     { text: 'Descripción', value: 'descripcion', sortable: true },
-    // { text: 'Codigo vale', value: 'codigo_vale', sortable: true },
+    { text: 'Registrado por', value: 'usuario_registra', sortable: true },
     { text: 'Productos', value: 'productos', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];

@@ -35,7 +35,7 @@ const printPage = () => {
                     <div class="mt-[-50px]">
                         <!-- Card -->
                         <!-- <div class="flex flex-col p-4 sm:p-10 bg-white shadow-md rounded-xl dark:bg-neutral-800"> -->
-                        <div class="flex flex-col sm:p-0 md:p-10 md:bg-white md:shadow-md rounded-xl dark:bg-neutral-800">
+                        <div class="flex flex-col sm:p-0 md:p-10 md:bg-white md:shadow-md rounded-xl ">
                             <!-- Grid -->
                             <div class="flex justify-between">
                                 <div>
@@ -45,15 +45,12 @@ const printPage = () => {
                                         />
                                     </Link>
 
-                                    <h1 class="mt-2 text-lg md:text-xl text-center font-semibold text-black dark:text-white">
+                                    <h1 class="mt-2 text-lg md:text-xl text-center font-semibold text-black">
                                         Recamvis</h1>
                                 </div>
                                 <!-- Col -->
                                 <div class="text-end">
-                                    <h2 class="text-2xl md:text-3xl font-semibold text-gray-800 dark:text-neutral-200">
-                                        Vale #{{ $page.props.valeData.codigo_vale }}</h2>
-                                    <span class="mt-1 block text-gray-500 dark:text-neutral-500">{{ $page.props.valeData.id }}</span>
-                                    <address class="mt-4 not-italic text-gray-800 dark:text-neutral-200">
+                                    <address class="mt-4 not-italic text-gray-800 ">
                                         C/ Font de Sant Llorenç, 3<br>
                                         Vilafranca del Penedès<br>
                                         Barcelona, 08720<br>
@@ -67,12 +64,10 @@ const printPage = () => {
                             <div class=" grid grid-cols-1 sm:grid-cols-[30%_60%] gap-3">
                                 <!-- Col -->
                                 <div>
-                                    <h3 class="text-xl font-semibold text-gray-800 dark:text-neutral-200">Cliente:</h3>
-                                    <h3 class="text-lg font-semibold text-gray-800 dark:text-neutral-200">{{ $page.props.valeData.nombre_cliente}} </h3>
-                                    <h3 class="text-lg font-semibold text-gray-800 dark:text-neutral-200">Telf: {{ $page.props.valeData.telefono}} </h3>
-                                    <address class="mt-2 not-italic text-gray-500 dark:text-neutral-500">
-                                        {{ $page.props.valeData.descripcion}}<br>
-                                    </address>
+                                    <h3 class="text-xl font-semibold text-gray-800 ">Cliente:</h3>
+                                    <h3 class="text-lg font-semibold text-gray-800 ">{{ $page.props.valeData.nombre_cliente}} </h3>
+                                    <h3 class="text-lg font-semibold text-gray-800 ">Telf: {{ $page.props.valeData.telefono}} </h3>
+                                   
                                 </div>
 
                                 <!-- Col -->
@@ -80,29 +75,27 @@ const printPage = () => {
                                     <!-- Grid -->
                                     <div class="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-2">
                                         <dl class="grid sm:grid-cols-5 gap-x-3">
-                                            <dt class="col-span-3 font-semibold text-gray-800 dark:text-neutral-200">
+                                            <dt class="col-span-3 font-semibold text-gray-800 ">
                                                 Fecha de creación:</dt>
-                                            <dd class="col-span-2 text-gray-500 dark:text-neutral-500"> {{ new Date($page.props.valeData.fecha_creacion).toLocaleDateString('es-ES') }}</dd>
+                                            <dd class="col-span-2 text-gray-500 "> {{ new Date($page.props.valeData.fecha_creacion).toLocaleDateString('es-ES') }}</dd>
                                         </dl>
                                         <dl class="grid sm:grid-cols-5 gap-x-3">
-                                            <dt class="col-span-3 font-semibold text-gray-800 dark:text-neutral-200">Fecha de caducidad:</dt>
-                                            <dd class="col-span-2 text-gray-500 dark:text-neutral-500">{{ new Date($page.props.valeData.fecha_vencimiento).toLocaleDateString('es-ES') }}</dd>
+                                            <dt class="col-span-3 font-semibold text-gray-800 ">Fecha de caducidad:</dt>
+                                            <dd class="col-span-2 text-gray-500 ">{{ new Date($page.props.valeData.fecha_vencimiento).toLocaleDateString('es-ES') }}</dd>
                                         </dl>
                                     </div>
                                     <!-- End Grid -->
                                 </div>
-
                             </div>
-                            <!-- End Grid -->
+                            <div class=" grid grid-cols-1  gap-3">
+                                <address class="mt-2 not-italic text-gray-500 ">
+                                    {{ $page.props.valeData.descripcion}}<br>
+                                </address>
+                            </div>
 
-                            <!-- Table -->
-                            <!-- <div class="mt-6">
-                                <div class="border border-gray-200 p-4 rounded-lg space-y-4 dark:border-neutral-700">
 
-                                </div>
-                            </div> -->
                             <!-- End Table -->
-                            <div class=" grid grid-cols-2 md:grid-cols-3 text-lg">
+                            <div class=" grid sm:grid-cols-3 xs:grid-cols-3 md:grid-cols-3 text-lg">
                                 <div class="">
                                     <p class="w-full">Cantidad inicial: </p>
                                     <p class="w-full">{{ $page.props.valeData.cantidad_inicial / 100 }}€</p>
@@ -111,7 +104,7 @@ const printPage = () => {
                                     <p class="w-full">Cantidad actual: </p>
                                     <p class="w-full">{{ $page.props.valeData.cantidad_actual / 100 }}€</p>
                                 </div>
-                                <div class="sm:mt-4 md:mt-0">
+                                <div class="sm:mt-0 md:mt-0">
                                     <p class="w-full">Estado del vale: </p>
                                     <p class="w-full text-red-600" v-if="$page.props.valeData.estado_vale == 'usado'">{{ $page.props.valeData.estado_vale.charAt(0).toUpperCase() + $page.props.valeData.estado_vale.slice(1) }}</p>
                                     <p class="w-full text-green-600" v-else>{{ $page.props.valeData.estado_vale.charAt(0).toUpperCase() + $page.props.valeData.estado_vale.slice(1) }}</p>
@@ -119,15 +112,15 @@ const printPage = () => {
                             </div>
 
 
-                            <div class="sm:mt-8">
-                                <h4 class="text-lg font-semibold text-gray-800 dark:text-neutral-200">Muchas gracias♥️!</h4>
-                                <p class="text-gray-500 dark:text-neutral-500">
+                            <div class="sm:mt-4">
+                                <h4 class="text-lg font-semibold text-gray-800 ">Muchas gracias♥️!</h4>
+                                <p class="text-gray-500 ">
                                     Si tiene alguna pregunta sobre este vale, utilice la siguiente información de contacto:
                                 </p>
                                 <div class="mt-2">
-                                    <p class="block text-sm font-medium text-gray-800 dark:text-neutral-200">
+                                    <p class="block text-sm font-medium text-gray-800 ">
                                         katarecanvis@gmail.com</p>
-                                    <p class="block text-sm font-medium text-gray-800 dark:text-neutral-200">
+                                    <p class="block text-sm font-medium text-gray-800 ">
                                         +34 931 39 33 52
                                     </p>
                                 </div>

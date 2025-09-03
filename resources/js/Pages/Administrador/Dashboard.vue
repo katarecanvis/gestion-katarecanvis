@@ -15,6 +15,7 @@ import {
     CurrencyEuroIcon,
     InboxStackIcon,
     UserIcon,
+    KeyIcon,
 } from '@heroicons/vue/24/outline'
 
 //reactive -> para formularios
@@ -88,6 +89,14 @@ const items = [
         link: route('admin.usuarios.index'),
         // link: '#',
         icon: UserIcon
+    },
+    {
+        title: 'Gestor de contraseñas',
+        description: 'Registra y administra las contraseñas de las plataformas de los proveedores',
+        action: 'Registrar usuario/contraseña',
+        // link: route('admin.usuarios.index'),
+        link: '#',
+        icon: KeyIcon
     },
 ]
 </script>

@@ -15,7 +15,7 @@ class DeudaController extends BaseController
     {
         //
         // return Inertia::render('Deudas/Index', ['deudasData' => Deuda::orderBy('id', 'desc')->get()]);
-        return $this->inertia('Deudas/Index', ['deudasData' => Deuda::orderBy('id', 'desc')->get()],true);
+        return $this->inertia('Deudas/Index', ['deudasData' => Deuda::orderBy('id', 'desc')->with('user')->get()],true);
 
     }
 

@@ -20,7 +20,7 @@ class MaterialKata extends Model
     
     /**
      * Relación: Un usuario puede registrar muchos materiales.
-     * El campo local es 'usuario_registra' (email del usuario que registra el pedido)
+     * El campo local es 'usuario_registra' (email del usuario que registra el material)
      * El campo foráneo es 'email' en la tabla/modelo User.
     */
     public function user()

@@ -20,6 +20,7 @@ class Deuda extends Model
         'estado_deuda',
         'productos',
         'descripcion',
+        'usuario_registra',
         'created_at',
     ];
 
@@ -29,4 +30,15 @@ class Deuda extends Model
         'cantidad_inicial' => 'integer',
         'cantidad_actual' => 'integer',
     ];
+
+      
+    /**
+     * Relación: Un usuario puede registrar muchas deudas.
+     * El campo local es 'usuario_registra' (email del usuario que registra la deuda)
+     * El campo foráneo es 'email' en la tabla/modelo User.
+    */
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'usuario_registra', 'email');
+    }
 }

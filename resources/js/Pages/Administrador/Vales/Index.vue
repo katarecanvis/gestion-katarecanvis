@@ -279,7 +279,7 @@ function sendFormCrearVale(){
                     </div>
                     <div class="flex justify-between items-center">
                         <h1 class="font-semibold font-medium text-2xl text-gray-800 leading-tight py-2 mb-3">
-                            Gestion de vales de crédito 
+                            Gestion de vales de crédito
                         </h1>
                         <a :href="route('admin.dashboard')"
                             class="bg-gray-200 hover:bg-orange-400 hover:text-black font-bold py-1 px-4 mb-4 rounded inline-flex items-center">

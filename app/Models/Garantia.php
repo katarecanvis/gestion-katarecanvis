@@ -23,7 +23,7 @@ class Garantia extends Model
 
     /**
      * Relación: Un usuario puede registrar muchas garantias.
-     * El campo local es 'usuario_registra' (email del usuario que registra el pedido)
+     * El campo local es 'usuario_registra' (email del usuario que registra la garantias)
      * El campo foráneo es 'email' en la tabla/modelo User.
     */
     public function user()

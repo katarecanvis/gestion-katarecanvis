@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('estado_deuda');
             $table->json('productos');
             $table->text('descripcion')->nullable();
+            $table->string('usuario_registra');
             $table->timestamps();
         });
     }
