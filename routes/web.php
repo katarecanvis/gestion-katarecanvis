@@ -10,6 +10,7 @@ use App\Http\Controllers\PresupuestoController;
 use App\Http\Controllers\GarantiaController;
 use App\Http\Controllers\AbonoController;
 use App\Http\Controllers\MaterialKataController;
+use App\Http\Controllers\GestorPasswordsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -153,9 +154,7 @@ Route::middleware(['auth', 'admin'])
     //     Inertia::render('Administrador/Dashboard')
     // )->name('dashboard');
     Route::get('/dashboard',[DashboardController::class, 'Index' ])->name('dashboard');
-
     Route::get('/proveedores', fn () => Inertia::render('Administrador/Proveedores/Index'))->name('proveedoresList');
-
     //proveedores 
     //  Route::get('/proveedores', function () {
     //     return Inertia::render('Proveedores/Index');
@@ -226,6 +225,15 @@ Route::middleware(['auth', 'admin'])
     Route::post('/usuario/update/{id}', [UserController::class, 'update'])->name('usuario.update');
     Route::post('/usuario/updatePass/{id}', [UserController::class, 'updatePassword'])->name('usuario.updatePass');
     Route::post('/usuario/eliminar/{id}', [UserController::class, 'destroy'])->name('usuario.destroy');
+
+    //gestor de contraseñas
+    Route::get('/proveedores', [GestorPasswordsController::class, 'index'])->name('proveedor.index');
+    Route::post('/proveedor/create', [GestorPasswordsController::class, 'store'])->name('proveedor.store');
+    Route::post('/proveedor/update/{id}', [GestorPasswordsController::class, 'update'])->name('proveedor.update');
+    Route::post('/proveedor/updatePass/{id}', [GestorPasswordsController::class, 'updatePassword'])->name('proveedor.updatePass');
+    Route::post('/proveedor/eliminar/{id}', [GestorPasswordsController::class, 'destroy'])->name('proveedor.destroy');
+
+
 });
 
 Route::middleware(['auth']) // opcional: protege el acceso

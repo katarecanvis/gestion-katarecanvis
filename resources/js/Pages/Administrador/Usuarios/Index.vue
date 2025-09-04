@@ -111,7 +111,7 @@ function sendFormEditarUsuario(){
                 timerProgressBar: true
             })
             //limpiamos el objeto
-            Object.keys(formCreateUsuario).forEach(key => { formCreateUsuario[key] = ''});
+            Object.keys(formEditarUsuario).forEach(key => { formEditarUsuario[key] = ''});
 
             erroresEditarUsuario.value = {}; // Limpiar erroresEditarUsuario
         },

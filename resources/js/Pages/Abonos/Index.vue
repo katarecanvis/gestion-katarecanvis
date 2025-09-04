@@ -253,7 +253,6 @@ function sendFormCrearAbono(){
 </script>
 
 <template>
-
     <Head title="Abonos" />
     <AuthenticatedLayout>
         
@@ -317,13 +316,7 @@ function sendFormCrearAbono(){
                             
                          
                             <template #item-estado="item">
-                                <!-- 
-                                    :class="{
-                                        'clase-siempre': true,
-                                        'clase-condicional': item.condicion === true,
-                                        'otra-clase': otraCondicion
-                                    }" 
-                                -->
+                              
                                 <span :class="{
                                     'px-2 py-1 rounded-full text-xs font-medium': true,
                                     'bg-green-100 text-green-800': item.estado === 1,
