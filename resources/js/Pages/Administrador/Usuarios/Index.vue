@@ -181,7 +181,7 @@ function sendFormEliminar(){
                     toast: true,
                     position: 'top-end',   // esquina superior derecha
                     icon: 'success',
-                    title: mensajeExitoToast.value ?? 'Contraseña modificada correctamente',
+                    title: mensajeExitoToast.value ?? 'usuario eliminado correctamente',
                     showConfirmButton: false,
                     timer: 2000,
                     timerProgressBar: true

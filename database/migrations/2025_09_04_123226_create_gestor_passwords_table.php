@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('gestor_passwords', function (Blueprint $table) {
             $table->id();
+            $table->string('nombre_usuario');
+            $table->string('nombre_proveedor');
+            $table->string('password');
+            $table->string('enlace_proveedor');
             $table->timestamps();
         });
     }

@@ -37,14 +37,25 @@ const EstadoModalEliminarUsuario = ref(false)
 // const EstadoshowModalProductos = ref(false)
 
 // Datos de ejemplo para vales de crédito
-const gestorPasswords = computed(() => page.props?.gestorPasswords ?? []);
+// const gestorPasswords = computed(() => page.props?.gestorPasswords ?? []);
+
+
+const gestorPasswordsUnfiltered =  computed(() => page.props?.gestorPasswords ?? []);
+const gestorPasswords = computed(() => {
+    return gestorPasswordsUnfiltered.value.map(item => ({
+        ...item,
+        password_masket: '********',
+        // usuario_registra: item.user ? item.user.name : 'N/A' // Ajusta 'name' al atributo correcto del modelo User
+    }))
+});
+
 
 // Configuración de la tabla
 const tableHeaders = [
     { text: 'ID', value: 'id', sortable: true },
     { text: 'Nombre Usuario', value: 'nombre_usuario', sortable: true },
     { text: 'Nombre Proveedor', value: 'nombre_proveedor', sortable: true },
-    { text: 'Password', value: 'password', sortable: true },
+    { text: 'Password', value: 'password_masket', sortable: true },
     { text: 'Enlace Proveedor', value: 'enlace_proveedor', sortable: true },
     { text: 'Fecha registro', value: 'created_at', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
@@ -181,13 +192,13 @@ const formEliminar = reactive({
     id: '',
 })
 
-function openModalDelUsuario(usuario){
+function openModalDelUsuario(proveedor){
     EstadoshowModalEliminar.value = true;
-    formEliminar.id = usuario.id;
+    formEliminar.id = proveedor.id;
 }
 
 function sendFormEliminar(){
-    router.post(route('admin.usuario.destroy', formEliminar.id), formEliminar, {
+    router.post(route('admin.proveedor.destroy', formEliminar.id), formEliminar, {
         onSuccess: () => {
             EstadoshowModalEliminar.value = false;
             if(!page.props.flash.errorToast){
@@ -195,7 +206,7 @@ function sendFormEliminar(){
                     toast: true,
                     position: 'top-end',   // esquina superior derecha
                     icon: 'success',
-                    title: mensajeExitoToast.value ?? 'Contraseña modificada correctamente',
+                    title: mensajeExitoToast.value ?? 'Proveedor eliminado correctamente',
                     showConfirmButton: false,
                     timer: 2000,
                     timerProgressBar: true
@@ -272,7 +283,7 @@ function sendFormEliminar(){
                             class="space-y-4 my-11"
                             :headers="tableHeaders" 
                             :items="gestorPasswords"
-                            :search-field="['nombre_usuario','nombre_proveedor','enlace_proveedor',]"
+                            :search-field="['nombre_usuario','nombre_proveedor','enlace_proveedor']"
                             :search-value="searchQuery"
                             :rows-per-page="20" :rows-items="[10, 20, 50, 100]" 
                             :loading="false"

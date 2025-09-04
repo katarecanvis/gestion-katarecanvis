@@ -7,15 +7,7 @@ use Illuminate\Http\Request;
 
 class GestorPasswordsController extends BaseController
 {
-    /* 
-        protected $fillable = [
-            'nombre_usuario',
-            'nombre_proveedor',
-            'password',
-            'enlace_proveedor',
-        ];
-    */
-
+   
     /**
      * Display a listing of the resource.
      */
@@ -32,29 +24,105 @@ class GestorPasswordsController extends BaseController
     public function store(Request $request)
     {
         //
+        try {
+
+            $validated = $request->validate([
+                'nombre_usuario' => 'required|string|max:255',
+                'nombre_proveedor' => 'required|string|max:255',
+                'password' => 'required|string|max:255',
+                'enlace_proveedor' => 'required|string|max:255',
+            ]);
+            
+            GestorPasswords::create($validated);
+            return redirect()->back()->with('successToast', 'Proveedor registrado correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
     }
   
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, GestorPasswords $gestorPasswords)
+    public function update(Request $request, $id)
     {
-        //
+        try {
+
+            $validated = $request->validate([
+                'nombre_usuario' => 'required|string|max:255',
+                'nombre_proveedor' => 'required|string|max:255',
+                'enlace_proveedor' => 'required|string|max:255',
+            ]);
+            
+            GestorPasswords::findOrFail($id)->update($validated);
+            return redirect()->back()->with('successToast', 'Proveedor actualizado correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function updatePassword(Request $request, GestorPasswords $gestorPasswords)
-    {
-        //
+    public function updatePassword(Request $request, $id){
+        try {
+
+            $validated = $request->validate([
+                'password' => 'required|string|max:255',
+            ]);
+            
+            GestorPasswords::findOrFail($id)->update($validated);
+            return redirect()->back()->with('successToast', 'Contraseña actualizada correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
+
+
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(GestorPasswords $gestorPasswords)
+    public function destroy(Request $request, $id)
     {
         //
+        try {
+            
+            GestorPasswords::destroy($id);
+            return redirect()->back()->with('successToast', 'Proveedor eliminado correctamente.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // deja que Laravel/Inertia lo manejen
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Captura errores de la base de datos y muestra un mensaje amigable
+            throw $e; 
+            // return redirect()->back()->with('error', 'Error de base de datos: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw $e;
+            // return redirect()->back()->with('error', 'Error inesperado: ' . $e->getMessage());
+        }
     }
 }

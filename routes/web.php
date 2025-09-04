@@ -227,7 +227,7 @@ Route::middleware(['auth', 'admin'])
     Route::post('/usuario/eliminar/{id}', [UserController::class, 'destroy'])->name('usuario.destroy');
 
     //gestor de contraseñas
-    Route::get('/proveedores', [GestorPasswordsController::class, 'index'])->name('proveedor.index');
+    Route::get('/proveedorPass', [GestorPasswordsController::class, 'index'])->name('proveedor.index');
     Route::post('/proveedor/create', [GestorPasswordsController::class, 'store'])->name('proveedor.store');
     Route::post('/proveedor/update/{id}', [GestorPasswordsController::class, 'update'])->name('proveedor.update');
     Route::post('/proveedor/updatePass/{id}', [GestorPasswordsController::class, 'updatePassword'])->name('proveedor.updatePass');

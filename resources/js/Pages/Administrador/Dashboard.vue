@@ -23,7 +23,6 @@ import {
 //computed-> datos del backend
 //importamos el page para poder usar los elementos del backend
 const page = usePage();
-console.log(page.props.stats);
 const items = [
     {
         title: 'Listado de Proveedores',
@@ -94,8 +93,8 @@ const items = [
         title: 'Gestor de contraseñas',
         description: 'Registra y administra las contraseñas de las plataformas de los proveedores',
         action: 'Registrar usuario/contraseña',
-        // link: route('admin.usuarios.index'),
-        link: '#',
+        link: route('admin.proveedor.index'),
+        // link: '#',
         icon: KeyIcon
     },
 ]
