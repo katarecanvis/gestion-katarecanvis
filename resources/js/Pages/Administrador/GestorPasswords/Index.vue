@@ -109,7 +109,7 @@ function sendFormCrearProveedorPass(){
 const formEditarProveedor = reactive({
     id: '',
     nombre_usuario: '',
-    nombre_proveedo:'',
+    nombre_proveedor:'',
     password:'',
     enlace_proveedor:'',
 })
@@ -117,7 +117,7 @@ function openModalEditProveedor(proveedor){
     EstadoshowModalEditar.value = true;
     formEditarProveedor.id = proveedor.id;
     formEditarProveedor.nombre_usuario = proveedor.nombre_usuario;
-    formEditarProveedor.nombre_proveedo = proveedor.nombre_proveedo;
+    formEditarProveedor.nombre_proveedor = proveedor.nombre_proveedor;
     formEditarProveedor.password = proveedor.password;
     formEditarProveedor.enlace_proveedor = proveedor.enlace_proveedor;
 }
@@ -235,6 +235,61 @@ function sendFormEliminar(){
     });
 }
 
+/* funcion copiar password */
+async function copyPassToClipboard(password){
+    try {
+        // Verificar si la contraseña está vacía o es nula
+        if (!password || password.trim() === '') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'warning',
+                title: 'No hay contraseña para copiar',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            });
+            return;
+        }
+
+        // Verificar si el navegador soporta la API del portapapeles
+        if (!navigator.clipboard) {
+            // Fallback para navegadores más antiguos
+            const textArea = document.createElement('textarea');
+            textArea.value = password;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+        } else {
+            // Método moderno
+            await navigator.clipboard.writeText(password);
+        }
+
+        // Mostrar notificación de éxito
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Contraseña copiada correctamente',
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true
+        });
+
+    } catch (error) {
+        console.error('Error al copiar la contraseña:', error);
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'error',
+            title: 'Error al copiar la contraseña',
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true
+        });
+    }
+}
 </script>
 
 <template>
@@ -293,6 +348,25 @@ function sendFormEliminar(){
                       
                             <template #item-created_at="item">
                                 {{ new Date(item.created_at).toLocaleDateString('es-ES') }}
+                            </template>
+
+                            <template #item-password_masket="item">
+                                <div class="flex items-center gap-2">
+                                    <span>{{ item.password_masket }}</span>
+                                    <button
+                                        class="bg-gray-200 hover:bg-orange-400 text-gray-800 font-bold py-1 px-2 rounded text-xs"
+                                        @click="copyPassToClipboard(item.password)"
+                                        title="Copiar contraseña"
+                                    >
+                                        Copiar
+                                    </button>
+                                </div>
+                            </template>
+
+                            <template #item-enlace_proveedor="item">
+                                <a :href="item.enlace_proveedor" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
+                                    {{ item.enlace_proveedor }}
+                                </a>
                             </template>
                             
                             <template #item-actions="item" class="py-8 ">
@@ -437,7 +511,7 @@ function sendFormEliminar(){
                                         <div class="mb-4">
                                             <label for="nombre_proveedor"
                                                 class="block text-gray-700 text-sm font-bold mb-2">Nombre del proveedor:</label>
-                                            <input type="text" id="nombre_proveedor" v-model="formEditarProveedor.nombre_proveedo"
+                                            <input type="text" id="nombre_proveedor" v-model="formEditarProveedor.nombre_proveedor"
                                                 class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                             <div v-if="erroresEditarProveedor.nombre_proveedo" class="text-red-500 text-xs italic">{{ erroresEditarProveedor.nombre_proveedo }}</div>
                                         </div>
@@ -540,7 +614,7 @@ function sendFormEliminar(){
                                     </div>
                                     <div class="mt-2">
                                         <p class="text-xl text-gray-500">
-                                            ¿Estás seguro de que quieres eliminar este usuario? <br>
+                                            ¿Estás seguro de que quieres eliminar este proveedor? <br>
                                             Esta acción no se puede deshacer.
                                         </p>
                                     </div>
