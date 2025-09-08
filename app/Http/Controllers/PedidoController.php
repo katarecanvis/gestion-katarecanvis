@@ -7,35 +7,23 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
+//proveedores
+use Illuminate\Support\Facades\Cache;
+use App\Models\GestorPasswords;
 
 class PedidoController extends BaseController
 {
-    protected $proovedoresArray = [
-        "Docnet",
-        "Partslink24",
-        "Recambio Fácil",
-        "Recalvi",
-        "Davasa",
-        "AJS Parts",
-        "Motul",
-        "Taros Trade",
-        "Autostar",
-        "Redd",
-        "Top Recambios",
-        "Comercial Rojas",
-        "RealOEM",
-        "Pool Line",
-        "Fare-auto",
-        "Infiniauto",
-        "Ütsch",
-        "Indecoauto",
-        "Ainde",
-        "Tyre24",
-        "Febest Ibérica",
-        "Grupo Soledad",
-        "MSMC",
-        "EA Alliance",
-    ];
+    protected $proveedoresArray = [];
+    public function __construct()
+    {
+        $this->proveedoresArray = Cache::remember(
+            'proveedores:nombres', 600,
+            fn () => GestorPasswords::orderBy('nombre_proveedor')
+                    ->pluck('nombre_proveedor')
+                    ->all() // mejor que toArray() para pluck
+        );
+    }
+
     
     /**
      * Display a listing of the resource.
@@ -47,8 +35,8 @@ class PedidoController extends BaseController
             ->orderBy('id', 'desc')
             ->with('user')
             ->get();
-        // return Inertia::render('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
-        return $this->inertia('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray],true);
+        // return Inertia::render('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proveedoresArray]);
+        return $this->inertia('Pedidos/Index', ['pedidosData' => $pedidosData, 'proveedores' => $this->proveedoresArray],true);
 
 
     }
@@ -217,8 +205,8 @@ class PedidoController extends BaseController
         ->with('user')
         ->get();
 
-        // return Inertia::render('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
-        return $this->inertia('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray],true);
+        // return Inertia::render('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proveedoresArray]);
+        return $this->inertia('Pedidos/RangeSearch', ['pedidosData' => $pedidosData, 'proveedores' => $this->proveedoresArray],true);
 
     }
 
@@ -278,13 +266,13 @@ class PedidoController extends BaseController
         // return Inertia::render('Pedidos/RangeSearch', [
         //     'pedidosData'   => $pedidosData,
         //     'successToast'  => session('successToast'),
-        //     'proveedores' => $this->proovedoresArray
+        //     'proveedores' => $this->proveedoresArray
         // ]);
 
         return $this->inertia('Pedidos/RangeSearch', [
             'pedidosData'   => $pedidosData,
                 'successToast'  => session('successToast'),
-                'proveedores' => $this->proovedoresArray
+                'proveedores' => $this->proveedoresArray
         ],true);
 
     }
@@ -301,8 +289,8 @@ class PedidoController extends BaseController
         ->with('user')
         ->get();
 
-        // return Inertia::render('Pedidos/Confirmados', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray]);
-        return $this->inertia('Pedidos/Confirmados', ['pedidosData' => $pedidosData, 'proveedores' => $this->proovedoresArray],true);
+        // return Inertia::render('Pedidos/Confirmados', ['pedidosData' => $pedidosData, 'proveedores' => $this->proveedoresArray]);
+        return $this->inertia('Pedidos/Confirmados', ['pedidosData' => $pedidosData, 'proveedores' => $this->proveedoresArray],true);
 
     }
 
@@ -358,13 +346,13 @@ class PedidoController extends BaseController
         // return Inertia::render('Pedidos/Confirmados', [
         //     'pedidosData'   => $pedidosData,
         //     'successToast'  => session('successToast'),
-        //     'proveedores' => $this->proovedoresArray
+        //     'proveedores' => $this->proveedoresArray
         // ]);
 
         return $this->inertia('Pedidos/Confirmados', [
             'pedidosData'   => $pedidosData,
             'successToast'  => session('successToast'),
-            'proveedores' => $this->proovedoresArray
+            'proveedores' => $this->proveedoresArray
         ],true);
 
 

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('proveedor');
             $table->string('telefono_cliente');
             $table->string('nombre_cliente');
+            $table->string('referencia');
             $table->string('documento_pdf')->nullable();
             $table->string('imagen_ficha')->nullable();
             $table->string('estado_garantia')->comment('[pendiente-completada-rechazada]');

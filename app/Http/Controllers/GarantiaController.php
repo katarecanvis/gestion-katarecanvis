@@ -8,45 +8,32 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-
+//proveedores
+use Illuminate\Support\Facades\Cache;
+use App\Models\GestorPasswords;
 class GarantiaController extends BaseController
 {
+    protected $proveedoresArray = [];
+    public function __construct()
+    {
+        $this->proveedoresArray = Cache::remember(
+            'proveedores:nombres', 600,
+            fn () => GestorPasswords::orderBy('nombre_proveedor')
+                    ->pluck('nombre_proveedor')
+                    ->all() // mejor que toArray() para pluck
+        );
+    }
+
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
-        //
-        $proovedoresArray = [
-            "Docnet",
-            "Partslink24",
-            "Recambio Fácil",
-            "Recalvi",
-            "Davasa",
-            "AJS Parts",
-            "Motul",
-            "Taros Trade",
-            "Autostar",
-            "Redd",
-            "Top Recambios",
-            "Comercial Rojas",
-            "RealOEM",
-            "Pool Line",
-            "Fare-auto",
-            "Infiniauto",
-            "Ütsch",
-            "Indecoauto",
-            "Ainde",
-            "Tyre24",
-            "Febest Ibérica",
-            "Grupo Soledad",
-            "MSMC",
-            "EA Alliance",
-        ];
+        
 
-        // return Inertia::render('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->get(),'proveedores' => $proovedoresArray]);
-        return $this->inertia('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->with('user')->get(),'proveedores' => $proovedoresArray],true);
+        // return Inertia::render('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->get(),'proveedores' => $proveedoresArray]);
+        return $this->inertia('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->with('user')->get(),'proveedores' => $this->proveedoresArray],true);
 
     }
 

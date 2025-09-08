@@ -90,7 +90,7 @@ const items = [
         icon: UserIcon
     },
     {
-        title: 'Gestor de contraseñas',
+        title: 'Gestor de proveedores',
         description: 'Registra y administra las contraseñas de las plataformas de los proveedores',
         action: 'Registrar usuario/contraseña',
         link: route('admin.proveedor.index'),

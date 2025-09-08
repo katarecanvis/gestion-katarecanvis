@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GestorPasswords;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class GestorPasswordsController extends BaseController
 {
@@ -34,6 +35,16 @@ class GestorPasswordsController extends BaseController
             ]);
             
             GestorPasswords::create($validated);
+            
+            //almacenamos en cache again
+            Cache::forget('proveedores:nombres');
+            Cache::remember(
+                'proveedores:nombres', 600,
+                fn () => GestorPasswords::orderBy('nombre_proveedor')
+                    ->pluck('nombre_proveedor')
+                    ->all()
+            );
+
             return redirect()->back()->with('successToast', 'Proveedor registrado correctamente.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -112,6 +123,15 @@ class GestorPasswordsController extends BaseController
         try {
             
             GestorPasswords::destroy($id);
+            
+            //eliminar el proveedor de la cache:
+            Cache::forget('proveedores:nombres');
+            Cache::remember(
+                'proveedores:nombres', 600,
+                fn () => GestorPasswords::orderBy('nombre_proveedor')
+                    ->pluck('nombre_proveedor')
+                    ->all()
+            );
             return redirect()->back()->with('successToast', 'Proveedor eliminado correctamente.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {

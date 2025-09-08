@@ -6,35 +6,23 @@ use App\Models\Abono;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use App\Models\GestorPasswords;
+
 
 class AbonoController extends BaseController
 {
-    protected $proovedoresArray = [
-        "Docnet",
-        "Partslink24",
-        "Recambio Fácil",
-        "Recalvi",
-        "Davasa",
-        "AJS Parts",
-        "Motul",
-        "Taros Trade",
-        "Autostar",
-        "Redd",
-        "Top Recambios",
-        "Comercial Rojas",
-        "RealOEM",
-        "Pool Line",
-        "Fare-auto",
-        "Infiniauto",
-        "Ütsch",
-        "Indecoauto",
-        "Ainde",
-        "Tyre24",
-        "Febest Ibérica",
-        "Grupo Soledad",
-        "MSMC",
-        "EA Alliance",
-    ];
+    protected $proveedoresArray = [];
+
+    public function __construct()
+    {
+        $this->proveedoresArray = Cache::remember(
+            'proveedores:nombres', 600,
+            fn () => GestorPasswords::orderBy('nombre_proveedor')
+                    ->pluck('nombre_proveedor')
+                    ->all() // mejor que toArray() para pluck
+        );
+    }
 
     /**
      * Display a listing of the resource.
@@ -44,8 +32,8 @@ class AbonoController extends BaseController
         $abonosData = Abono::orderBy('id', 'desc')
         ->with('user')
         ->get();
-        // return Inertia::render('Abonos/Index', ['abonosData' => $abonosData, 'proveedores' => $this->proovedoresArray]);
-        return $this->inertia('Abonos/Index', ['abonosData' => $abonosData,'proveedores' => $this->proovedoresArray],true);
+        // return Inertia::render('Abonos/Index', ['abonosData' => $abonosData, 'proveedores' => $this->proveedoresArray]);
+        return $this->inertia('Abonos/Index', ['abonosData' => $abonosData,'proveedores' => $this->proveedoresArray],true);
         
     }
 

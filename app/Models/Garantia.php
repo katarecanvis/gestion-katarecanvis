@@ -18,6 +18,7 @@ class Garantia extends Model
         'imagen_ficha',  
         'estado_garantia',
         'created_at',
+        'referencia',
         'usuario_registra',
     ];
 

@@ -6,36 +6,12 @@ use App\Models\MaterialKata;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+//proveedores
+use Illuminate\Support\Facades\Cache;
+use App\Models\GestorPasswords;
 
 class MaterialKataController extends BaseController
 {
-    protected $proovedoresArray = [
-        "Docnet",
-        "Partslink24",
-        "Recambio Fácil",
-        "Recalvi",
-        "Davasa",
-        "AJS Parts",
-        "Motul",
-        "Taros Trade",
-        "Autostar",
-        "Redd",
-        "Top Recambios",
-        "Comercial Rojas",
-        "RealOEM",
-        "Pool Line",
-        "Fare-auto",
-        "Infiniauto",
-        "Ütsch",
-        "Indecoauto",
-        "Ainde",
-        "Tyre24",
-        "Febest Ibérica",
-        "Grupo Soledad",
-        "MSMC",
-        "EA Alliance",
-    ];
-    
     
     /**
      * Display a listing of the resource.

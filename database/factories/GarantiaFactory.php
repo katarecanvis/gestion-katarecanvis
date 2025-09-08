@@ -61,12 +61,12 @@ class GarantiaFactory extends Factory
             'proveedor'         => $this->faker->company(),
             'telefono_cliente'  => $telfnumber,
             'nombre_cliente'    => $this->faker->name(),
+            'referencia' => $this->faker->bothify('????-####-###???-?#?#?#'),
             'usuario_registra'    => $this->faker->email(),
             'documento_pdf'     => $documentoPdf,    // p.ej. "lorem.pdf" o null
             'imagen_ficha'      => $imagen,          // p.ej. "abc.jpg" o null
             'estado_garantia'   => $this->faker->randomElement(['pendiente','completada','rechazada']),
             'created_at' => $this->faker->dateTimeBetween('2025-01-01', '2025-12-31')->format('Y-m-d H:i:s'),
-
         ];
     }
 }

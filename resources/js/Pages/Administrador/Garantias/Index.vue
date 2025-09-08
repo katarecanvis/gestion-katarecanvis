@@ -393,7 +393,7 @@ function sendFormEditarImg(){
     <Head title="Garantias - Referencias" />
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Pizarra de pedidos</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Pizarra de garantías</h2>
         </template>
 
         <div class="py-12">
