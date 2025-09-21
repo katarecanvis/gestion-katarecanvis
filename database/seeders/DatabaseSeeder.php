@@ -29,14 +29,14 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
-            DeudaSeeder::class,
-            PedidoSeeder::class,
             UserSeeder::class,
-            ValeSeeder::class,
-            PresupuestoSeeder::class,
-            GarantiaSeeder::class,
-            AbonoSeeder::class,
-            MaterialKataSeeder::class,
+            // DeudaSeeder::class,
+            // PedidoSeeder::class,
+            // ValeSeeder::class,
+            // PresupuestoSeeder::class,
+            // GarantiaSeeder::class,
+            // AbonoSeeder::class,
+            // MaterialKataSeeder::class,
         ]);
     }
 }
