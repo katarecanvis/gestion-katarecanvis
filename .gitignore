@@ -20,6 +20,6 @@ yarn-error.log
 /storage/pdfs
 
 #ignoramos archivos del server
-.well-know
+.well-know/
 .htaccess
 .user.ini
