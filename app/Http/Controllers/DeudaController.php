@@ -6,6 +6,8 @@ use App\Models\Deuda;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+
 class DeudaController extends BaseController
 {
     /**
@@ -61,6 +63,8 @@ class DeudaController extends BaseController
 
             
             $validated['fecha_creacion'] = date('Y-m-d');
+            $validated['usuario_registra'] = Auth::user()->email;
+            
             Deuda::create($validated);
 
             return redirect()->back()->with('successToast', 'Deuda registrada correctamente.');
