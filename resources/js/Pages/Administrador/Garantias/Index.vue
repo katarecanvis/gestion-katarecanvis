@@ -51,12 +51,14 @@ const dropZoneRef = ref(null)
 // Datos de ejemplo para vales de crédito
 // const garantiaData = computed(() => page.props?.garantiaData ?? []);
 const garantiaDataUnfiltered =  computed(() => page.props?.garantiaData ?? []);
+const pdfFiles = computed(() => page.props?.pdfFiles ?? []);
 const garantiaData = computed(() => {
     return garantiaDataUnfiltered.value.map(item => ({
         ...item,
         usuario_registra: item.user ? item.user.name : 'N/A' // Ajusta 'name' al atributo correcto del modelo User
     }))
 });
+
 
 
 
@@ -67,6 +69,7 @@ const tableHeaders = [
     { text: 'Teléfono Cliente', value: 'telefono_cliente', sortable: true },
     { text: 'Nombre Cliente', value: 'nombre_cliente', sortable: true },
     { text: 'Estado Garantía', value: 'estado_garantia', sortable: true },
+    { text: 'Referencia', value: 'referencia', sortable: true },
     { text: 'Registrado por', value: 'usuario_registra', sortable: true },
     { text: 'Garantia PDF', value: 'documento_pdf', sortable: true },
     { text: 'Ficha tecnica', value: 'imagen_ficha', sortable: true },
@@ -79,6 +82,7 @@ const formCrearGarantia = reactive({
     proveedor : '' ,
     telefono_cliente : '' ,
     nombre_cliente : '' ,
+    referencia : '' ,
     documento_pdf: null , 
     imagen_ficha: null , 
     estado_garantia: 'pendiente',
@@ -202,7 +206,7 @@ const formEditarGarantia = reactive({
     proveedor : '' ,
     telefono_cliente : '' ,
     nombre_cliente : '' ,
-    // documento_pdf: null , 
+    referencia: '' , 
     // imagen_ficha: null , 
     estado_garantia: '',
 })
@@ -214,6 +218,7 @@ function showModalEditar(item){
     formEditarGarantia.proveedor  = item.proveedor  
     formEditarGarantia.telefono_cliente  = item.telefono_cliente  
     formEditarGarantia.nombre_cliente  = item.nombre_cliente  
+    formEditarGarantia.referencia  = item.referencia  
     // formEditarGarantia.documento_pdf = item.documento_pdf  
     // formEditarGarantia.imagen_ficha = item.imagen_ficha  
     formEditarGarantia.estado_garantia = item.estado_garantia
@@ -439,7 +444,7 @@ function sendFormEditarImg(){
                             class="space-y-4 my-11"
                             :headers="tableHeaders" 
                             :items="garantiaData"
-                            :search-field="['telefono','nombre','matricula','referencias','usuario_registra']" 
+                            :search-field="['telefono','nombre','matricula','usuario_registra','referencia']" 
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                             :loading="false"
@@ -590,8 +595,24 @@ function sendFormEditarImg(){
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="errores.nombre_cliente" class="text-red-500 text-xs italic">{{ errores.nombre_cliente }}</div>
                                                 </div>
-                                            
+
+                                                <div class="mb-4">
+                                                    <label for="referencia"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Referencia:</label>
+                                                    <input type="text" id="referencia" v-model="formCrearGarantia.referencia"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                                    <div v-if="errores.referencia" class="text-red-500 text-xs italic">{{ errores.referencia }}</div>
+                                                </div>
                                                 
+                                            </div>
+                                            <label class="block text-gray-700 text-sm font-bold mb-2">Plantilla PDF:</label>
+
+                                            <div class="grid md:grid-cols-4 sm:grid-cols-1 gap-4">
+                                                <div class="mb-4" v-for="file in pdfFiles" :key="file">
+                                                    <a :href="'/pdfs/garantias-templates/' + file" target="_blank" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded m-1 block" :download="file">
+                                                        {{ file }}
+                                                    </a>
+                                                </div>
                                             </div>
                                             <div class="grid md:grid-cols-1 sm:grid-cols-1 gap-4">
                                                 <div class="mb-4">

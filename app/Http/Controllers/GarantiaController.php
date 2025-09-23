@@ -31,9 +31,20 @@ class GarantiaController extends BaseController
     public function index()
     {
         
+        $pdfDirectory = public_path('pdfs/garantias-templates');
+        $pdfFiles = [];
+
+        if (is_dir($pdfDirectory)) {
+            $files = scandir($pdfDirectory);
+            foreach ($files as $file) {
+                if ($file !== '.' && $file !== '..' && pathinfo($file, PATHINFO_EXTENSION) === 'pdf') {
+                    $pdfFiles[] = $file;
+                }
+            }
+        }
 
         // return Inertia::render('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->get(),'proveedores' => $proveedoresArray]);
-        return $this->inertia('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->with('user')->get(),'proveedores' => $this->proveedoresArray],true);
+        return $this->inertia('Garantias/Index', ['garantiaData' => Garantia::orderBy('id', 'desc')->with('user')->get(),'proveedores' => $this->proveedoresArray,'pdfFiles' => $pdfFiles],true);
 
     }
 
@@ -57,6 +68,7 @@ class GarantiaController extends BaseController
                 'proveedor' =>  'required|string|max:255',
                 'telefono_cliente' => 'required|numeric|digits_between:9,10',
                 'nombre_cliente' => 'required|string|max:255',
+                'referencia' => 'required|string|max:255',
                 'documento_pdf' => 'nullable|file|mimes:pdf ',
                 'imagen_ficha' => 'nullable|image|mimes:jpeg,png,jpg',
                 'estado_garantia' => 'required|string|in:pendiente,completada,rechazada',
@@ -142,6 +154,7 @@ class GarantiaController extends BaseController
                 'proveedor' =>  'required|string|max:255',
                 'telefono_cliente' => 'required|numeric|digits_between:9,10',
                 'nombre_cliente' => 'required|string|max:255',
+                'referencia' => 'required|string|max:255',
                 'estado_garantia' => 'required|string|in:pendiente,completada,rechazada',
             ]);
 

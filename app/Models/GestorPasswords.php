@@ -15,6 +15,7 @@ class GestorPasswords extends Model
         'nombre_usuario',
         'password',
         'enlace_proveedor',
+        'imagen_proveedor',
     ];
     
     // Encriptar automáticamente al guardar

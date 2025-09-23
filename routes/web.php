@@ -232,6 +232,7 @@ Route::middleware(['auth', 'admin'])
     Route::post('/proveedor/update/{id}', [GestorPasswordsController::class, 'update'])->name('proveedor.update');
     Route::post('/proveedor/updatePass/{id}', [GestorPasswordsController::class, 'updatePassword'])->name('proveedor.updatePass');
     Route::post('/proveedor/eliminar/{id}', [GestorPasswordsController::class, 'destroy'])->name('proveedor.destroy');
+    Route::post('/proveedor/updateImg/{id}', [GestorPasswordsController::class, 'updateImagen'])->name('proveedorImg.edit');
 
 
 });
@@ -241,6 +242,11 @@ Route::middleware(['auth']) // opcional: protege el acceso
 ->whereIn('tipo', ['pdfs','images'])              // limita las carpetas válidas
 ->where('filename', '[A-Za-z0-9._-]+')              // evita slashes
 ->name('garantias.media');
+
+Route::middleware(['auth']) // opcional: protege el acceso
+->get('/media/proveedores-imgs/{filename}', [GestorPasswordsController::class, 'show'])
+->where('filename', '[A-Za-z0-9._-]+')              // evita slashes
+->name('proveedores.media');
 
 //elliminar rutas register
 require __DIR__.'/auth.php';

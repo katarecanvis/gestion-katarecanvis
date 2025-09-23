@@ -25,6 +25,7 @@ const mensajeErrorToast =  computed(() => page.props.flash?.errorToast);
 const errores = ref('');
 const erroresEditarProveedor = ref('');
 const erroresEditarPass = ref('');
+const erroresEditarImagen = ref('');
 
 const searchQuery = ref('')
 const modalCrearProveedor = ref(false)
@@ -33,7 +34,7 @@ const EstadoshowModalEditar  = ref(false)
 const EstadoshowModalEditarPass  = ref(false)
 const EstadoshowModalEliminar = ref(false)
 
-const EstadoModalEliminarUsuario = ref(false)
+const modalEditarProveedorImagen = ref(false)
 // const EstadoshowModalProductos = ref(false)
 
 // Datos de ejemplo para vales de crédito
@@ -57,6 +58,7 @@ const tableHeaders = [
     { text: 'Nombre Proveedor', value: 'nombre_proveedor', sortable: true },
     { text: 'Password', value: 'password_masket', sortable: true },
     { text: 'Enlace Proveedor', value: 'enlace_proveedor', sortable: true },
+    { text: 'Imagen Proveedor', value: 'imagen_proveedor', sortable: true },
     { text: 'Fecha registro', value: 'created_at', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];
@@ -75,6 +77,7 @@ const formCreateProveedorPass = reactive({
     nombre_proveedo:'',
     password:'',
     enlace_proveedor:'',
+    imagen_proveedor: null,
 })
 
 function sendFormCrearProveedorPass(){
@@ -187,7 +190,59 @@ function sendFormCambiarPass(){
     });
 }
 
-/* eliminar usuario */
+/*Editar imagen */
+const formEditarProveedorPassImagen = reactive({
+    id: '',
+    imagen_proveedor: ''
+})
+
+function openModalEditarImagen(item){
+    formEditarProveedorPassImagen.id = item.id;
+    formEditarProveedorPassImagen.imagen_proveedor = item.imagen_proveedor 
+    modalEditarProveedorImagen.value = true;
+}
+
+function sendFormEditarProveedorPassImagen(){
+    router.post(route('admin.proveedorImg.edit', formEditarProveedorPassImagen.id), formEditarProveedorPassImagen, {
+        onSuccess: () => {
+            EstadoshowModalEliminar.value = false;
+            if(!page.props.flash.errorToast){
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',   // esquina superior derecha
+                    icon: 'success',
+                    title: mensajeExitoToast.value ?? 'Imagen editada correctamente',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                })
+            }else{
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',   // esquina superior derecha
+                    icon: 'error',
+                    title: mensajeErrorToast.value ?? 'No es posible editar',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                })
+            }
+            //limpiamos el objeto
+            Object.keys(formEditarProveedorPassImagen).forEach(key => { formEditarProveedorPassImagen[key] = ''});
+            erroresEditarImagen.value = {}; // Limpiar erroresEliminar
+            modalEditarProveedorImagen.value = false;
+        },
+        onError: (err) => {
+            erroresEditarImagen.value = err; 
+
+        },
+        onFinish: () => {
+        }
+    });
+}
+
+
+/* eliminar proveedor */
 const formEliminar = reactive({
     id: '',
 })
@@ -290,6 +345,26 @@ async function copyPassToClipboard(password){
         });
     }
 }
+
+function handleInputImg(e) {
+  formCreateProveedorPass.imagen_proveedor = e.target.files?.[0] ?? null
+}
+
+function handleInputImgEdit(e) {
+    formEditarProveedorPassImagen.imagen_proveedor = e.target.files?.[0] ?? null
+}
+
+//modal ver imagen
+const modalShowImg = ref(false);
+const formVerImagen = reactive({
+    imagen_proveedor: null,
+})
+
+function openModalVerImagen(proveedor){
+    modalShowImg.value = true;
+    formVerImagen.imagen_proveedor = proveedor.imagen_proveedor;
+}
+
 </script>
 
 <template>
@@ -368,6 +443,17 @@ async function copyPassToClipboard(password){
                                     {{ item.enlace_proveedor }}
                                 </a>
                             </template>
+
+                            <template #item-imagen_proveedor="item">
+                                <div class="flex flex-col gap-2">
+                                    <button @click="openModalVerImagen(item)" class="bg-gray-200 hover:bg-blue-400 text-gray-800 font-bold py-1 px-2 rounded text-xs">
+                                        Ver Imagen
+                                    </button>
+                                    <button @click="openModalEditarImagen(item)" class="bg-gray-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-2 rounded text-xs">
+                                        Editar Imagen
+                                    </button>
+                                </div>
+                            </template>
                             
                             <template #item-actions="item" class="py-8 ">
                                 <Menu as="div" class="relative inline-block z-40 py-5">
@@ -433,6 +519,7 @@ async function copyPassToClipboard(password){
                                     <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
                                         Crear proveedor
                                     </h3>
+
                                     <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-4">
                                         <div class="mb-4">
                                             <label for="nombre_usuario"
@@ -463,6 +550,40 @@ async function copyPassToClipboard(password){
                                             <div v-if="errores.enlace_proveedor" class="text-red-500 text-xs italic">{{ errores.enlace_proveedor }}</div>
                                         </div>
                                     </div>
+                                    <div class="grid md:grid-cols-1 sm:grid-cols-1 gap-4">
+                                        <div class="mb-4">
+                                            <label for="imagen_ficha" class="block text-gray-700 text-sm font-bold mb-2">
+                                                Imagen logo proveedor:
+                                            </label>
+
+                                            <div
+                                                ref="dropZoneRef"
+                                                :class="[
+                                                    'relative border-2 border-dashed rounded-md p-6 flex items-center justify-center bg-gray-50 cursor-pointer transition',
+                                                    ImgeisOverDropZone ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 hover:bg-gray-100'
+                                                ]"
+                                            >
+                                                <input
+                                                    id="imagen_proveedor"
+                                                    type="file"
+                                                    accept="image/jpeg,image/png,image/jpg"
+                                                    class="absolute inset-0 opacity-0 cursor-pointer"
+                                                    @change="handleInputImg"
+                                                />
+                                                <span class="text-gray-500 text-sm">
+                                                    Arrastra y suelta tu imagen de ficha tecnica o haz clic para seleccionar
+                                                </span>
+                                            </div>
+
+                                            <p v-if="formCreateProveedorPass.imagen_proveedor" class="mt-2 text-xs text-gray-600">
+                                                Seleccionado: {{ formCreateProveedorPass.imagen_proveedor.name }}
+                                            </p>
+
+                                            <div v-if="errores.imagen_proveedor" class="text-red-500 text-xs italic">
+                                                {{ errores.imagen_proveedor }}
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -483,7 +604,7 @@ async function copyPassToClipboard(password){
             </div>
         </div>
 
-        <!-- modal editar usuario  -->
+        <!-- modal editar proveedor -->
         <div v-if="EstadoshowModalEditar" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
             role="dialog" aria-modal="true">
             <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
@@ -590,7 +711,7 @@ async function copyPassToClipboard(password){
             </div>
         </div>
 
-        <!-- modal eliminar usuario  -->
+        <!-- modal eliminar proveedor  -->
         <div v-if="EstadoshowModalEliminar" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
             role="dialog" aria-modal="true">
             <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
@@ -635,6 +756,102 @@ async function copyPassToClipboard(password){
                                 @click="EstadoshowModalEliminar = false"
                             >
                                 Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- modal ver imagen -->
+        <div v-if="modalShowImg" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                Visualización de Imagen
+                            </h3>
+                            <div class="mt-2">
+                                <img :src="`/media/proveedores-imgs/${formVerImagen.imagen_proveedor}`"  style=" width: auto; height: auto;" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm" @click="modalShowImg = false">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- modal editar imagen -->
+        <div v-if="modalEditarProveedorImagen" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
+            role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+                </div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen"
+                    aria-hidden="true">&#8203;</span>
+                <div
+                    class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+                    <form @submit.prevent="sendFormEditarProveedorPassImagen">
+                        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                            <div class="">
+                                <div>
+                                    <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                        Editar imagen
+                                    </h3>
+                                    <div class="grid md:grid-cols-1 sm:grid-cols-1 gap-4">
+                                        <div class="mb-4">
+                                            <label for="imagen_ficha" class="block text-gray-700 text-sm font-bold mb-2">
+                                                Imagen logo proveedor:
+                                            </label>
+
+                                            <div
+                                                ref="dropZoneRef"
+                                                :class="[
+                                                    'relative border-2 border-dashed rounded-md p-6 flex items-center justify-center bg-gray-50 cursor-pointer transition',
+                                                    ImgeisOverDropZone ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 hover:bg-gray-100'
+                                                ]"
+                                            >
+                                                <input
+                                                    id="imagen_proveedor"
+                                                    type="file"
+                                                    accept="image/jpeg,image/png,image/jpg"
+                                                    class="absolute inset-0 opacity-0 cursor-pointer"
+                                                    @change="handleInputImgEdit"
+                                                />
+                                                <span class="text-gray-500 text-sm">
+                                                    Arrastra y suelta tu imagen de ficha tecnica o haz clic para seleccionar
+                                                </span>
+                                            </div>
+
+                                            <p v-if="formEditarProveedorPassImagen.imagen_proveedor" class="mt-2 text-xs text-gray-600">
+                                                Seleccionado: {{ formEditarProveedorPassImagen.imagen_proveedor.name }}
+                                            </p>
+
+                                            <div v-if="erroresEditarImagen.imagen_proveedor" class="text-red-500 text-xs italic">
+                                                {{ erroresEditarImagen.imagen_proveedor }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                            <button type="submit"
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-green-300 shadow-sm px-4 py-2 bg-white text-base font-medium ml-3 text-green-700 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
+                                Editar imagen 
+                            </button>
+                            <button type="button"
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
+                                @click="modalEditarProveedorImagen = false">
+                                Cerrar
                             </button>
                         </div>
                     </form>
