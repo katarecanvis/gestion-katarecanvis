@@ -41,18 +41,24 @@ const proovedoresArray =  computed(() => page.props?.proveedores ?? []);
 //     { nombre: "EA Alliance", logo: "logo_alliance.png", link: "https://www.eaalliance.es/es/iniciar-sesion"},
 // ];
 
+import { watch } from 'vue';
+
 const searchQuery = ref('');
-const proveedoresFiltrados = ref(proovedoresArray);
-console.log(proovedoresArray);
-function filtrarProveedores(){
-    if (!searchQuery.value) {
-        proveedoresFiltrados.value = proovedoresArray;
-    } else {
-        proveedoresFiltrados.value = proovedoresArray.filter(proveedor =>
-            proveedor.nombre.toLowerCase().includes(searchQuery.value.toLowerCase())
-        );
-    }
-}
+const proveedoresFiltrados = ref([]);
+
+watch(
+    () => [searchQuery.value, proovedoresArray.value],
+    ([newSearchQuery, newProveedoresArray]) => {
+        if (!newSearchQuery) {
+            proveedoresFiltrados.value = newProveedoresArray;
+        } else {
+            proveedoresFiltrados.value = newProveedoresArray.filter(proveedor =>
+                proveedor.nombre_proveedor.toLowerCase().includes(newSearchQuery.toLowerCase())
+            );
+        }
+    },
+    { immediate: true }
+);
 </script>
 
 <template>
