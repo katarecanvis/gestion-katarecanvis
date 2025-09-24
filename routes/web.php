@@ -11,6 +11,7 @@ use App\Http\Controllers\GarantiaController;
 use App\Http\Controllers\AbonoController;
 use App\Http\Controllers\MaterialKataController;
 use App\Http\Controllers\GestorPasswordsController;
+use App\Models\GestorPasswords;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -68,7 +69,7 @@ Route::middleware(['auth'])
 ->group(function () {
     Route::get('/dashboard', fn () => Inertia::render('Dashboard'))->name('dashboard');
     //proveedores 
-    Route::get('/proveedores', fn () => Inertia::render('Proveedores/Index'))->name('proveedoresList');
+    Route::get('/proveedores', fn () => Inertia::render('Proveedores/Index',['proveedores' => GestorPasswords::all()]))->name('proveedoresList');
     //vales
     Route::get('/vales',[ValeController::class, 'Index' ])->name('vales.index');
     Route::post('/crearVale',[ValeController::class, 'store' ])->name('vales.store');
@@ -154,7 +155,7 @@ Route::middleware(['auth', 'admin'])
     //     Inertia::render('Administrador/Dashboard')
     // )->name('dashboard');
     Route::get('/dashboard',[DashboardController::class, 'Index' ])->name('dashboard');
-    Route::get('/proveedores', fn () => Inertia::render('Administrador/Proveedores/Index'))->name('proveedoresList');
+    Route::get('/proveedores', fn () => Inertia::render('Administrador/Proveedores/Index',['proveedores' => GestorPasswords::all()]))->name('proveedoresList');
     //proveedores 
     //  Route::get('/proveedores', function () {
     //     return Inertia::render('Proveedores/Index');
