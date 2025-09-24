@@ -13,6 +13,7 @@ use Database\Seeders\PresupuestoSeeder;
 use Database\Seeders\GarantiaSeeder;
 use Database\Seeders\AbonoSeeder;
 use Database\Seeders\MaterialKataSeeder;
+use Database\Seeders\CalculadoraSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -29,7 +30,8 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
-            UserSeeder::class,
+            // UserSeeder::class,
+            CalculadoraSeeder::class,
             // DeudaSeeder::class,
             // PedidoSeeder::class,
             // ValeSeeder::class,

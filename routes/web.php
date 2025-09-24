@@ -9,6 +9,7 @@ use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\PresupuestoController;
 use App\Http\Controllers\GarantiaController;
 use App\Http\Controllers\AbonoController;
+use App\Http\Controllers\CalculadoraPreciosController;
 use App\Http\Controllers\MaterialKataController;
 use App\Http\Controllers\GestorPasswordsController;
 use App\Models\GestorPasswords;
@@ -136,6 +137,11 @@ Route::middleware(['auth'])
     Route::post('/materiales/updateConfirmacion/{id}', [MaterialKataController::class, 'updateConfirmacion'])->name('MaterialKata.update.confirmacion');
     Route::post('/materiales/delete/{id}', [MaterialKataController::class, 'destroy'])->name('MaterialKata.delete');
 
+    //calculadora de precios
+    Route::get('/calculadora', [CalculadoraPreciosController::class, 'Index'])->name('calculadora.index');
+    Route::post('/calculadora/store', [CalculadoraPreciosController::class, 'store'])->name('calculadora.store');
+    Route::post('/calculadora/destroy/{id}', [CalculadoraPreciosController::class, 'destroy'])->name('calculadora.destroy');
+
 
 
 });
@@ -189,8 +195,6 @@ Route::middleware(['auth', 'admin'])
     Route::post('/pedidos/confirmados/rangeSearch', [PedidoController::class, 'ConfirmadosRangeSearchPost'])->name('pedidos.confirmados.rangeSearch.post');
     Route::get('/pedidos/confirmados/rangeSearchResult', [PedidoController::class, 'ConfirmadosRangeSearchResult'])->name('pedidos.confirmados.rangeSearch.result');
 
-
-
     //presupuesto
     Route::get('/presupuestos', [PresupuestoController::class, 'Index'])->name('presupuesto.index');
     Route::post('/crearPresupuesto',[PresupuestoController::class, 'store' ])->name('presupuesto.store');
@@ -234,6 +238,11 @@ Route::middleware(['auth', 'admin'])
     Route::post('/proveedor/updatePass/{id}', [GestorPasswordsController::class, 'updatePassword'])->name('proveedor.updatePass');
     Route::post('/proveedor/eliminar/{id}', [GestorPasswordsController::class, 'destroy'])->name('proveedor.destroy');
     Route::post('/proveedor/updateImg/{id}', [GestorPasswordsController::class, 'updateImagen'])->name('proveedorImg.edit');
+
+    //calculadora de precios
+    Route::get('/calculadora', [CalculadoraPreciosController::class, 'Index'])->name('calculadora.index');
+    Route::post('/calculadora/store', [CalculadoraPreciosController::class, 'store'])->name('calculadora.store');
+    Route::post('/calculadora/destroy/{id}', [CalculadoraPreciosController::class, 'destroy'])->name('calculadora.destroy');
 
 
 });
