@@ -49,7 +49,7 @@ function filtrarProveedores(){
         proveedoresFiltrados.value = proovedoresArray;
     } else {
         proveedoresFiltrados.value = proovedoresArray.filter(proveedor =>
-            proveedor.nombre.toLowerCase().includes(searchQuery.value.toLowerCase())
+            proveedor.nombre_proveedor.toLowerCase().includes(searchQuery.value.toLowerCase())
         );
     }
 }
