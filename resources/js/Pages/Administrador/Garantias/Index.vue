@@ -664,7 +664,7 @@ function sendFormEditarImg(){
                                                         <input
                                                             id="imagen_ficha"
                                                             type="file"
-                                                            accept="application/pdf"
+                                                            accept="image/png, image/jpg, image/jpeg"
                                                             class="absolute inset-0 opacity-0 cursor-pointer"
                                                             @change="handleInputImg"
                                                         />

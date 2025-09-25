@@ -16,6 +16,7 @@ import {
     InboxStackIcon,
     UserIcon,
     KeyIcon,
+    CalculatorIcon,
 } from '@heroicons/vue/24/outline'
 
 //reactive -> para formularios
@@ -96,6 +97,13 @@ const items = [
         link: route('admin.proveedor.index'),
         // link: '#',
         icon: KeyIcon
+    },
+    {
+        title: 'Calculadora de precios',
+        description: 'Consulta la calculadora de precios y registra nuevas familias',
+        action: 'Consultar precios y registrar familias',
+        link: route('admin.calculadora.index'),
+        icon: CalculatorIcon
     },
 ]
 </script>

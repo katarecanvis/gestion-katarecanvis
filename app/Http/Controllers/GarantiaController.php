@@ -69,12 +69,10 @@ class GarantiaController extends BaseController
                 'telefono_cliente' => 'required|numeric|digits_between:9,10',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencia' => 'required|string|max:255',
-                'documento_pdf' => 'nullable|file|mimes:pdf ',
+                'documento_pdf' => 'nullable|file|mimes:pdf',
                 'imagen_ficha' => 'nullable|image|mimes:jpeg,png,jpg',
                 'estado_garantia' => 'required|string|in:pendiente,completada,rechazada',
             ]);
-
-            // $telefono = $validated['telefono_cliente'];
 
             // PDF
             if ($request->hasFile('documento_pdf')) {
@@ -131,14 +129,6 @@ class GarantiaController extends BaseController
             'Content-Disposition' => 'inline; filename="'.$filename.'"',
             'Cache-Control'       => 'public, max-age=86400',
         ]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Garantia $garantia)
-    {
-        //
     }
 
     /**

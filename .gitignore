@@ -18,6 +18,7 @@ yarn-error.log
 /.idea
 /.vscode
 /storage/pdfs
+/storage/images
 
 #ignoramos archivos del server
 .well-know/
