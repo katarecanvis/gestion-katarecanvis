@@ -82,6 +82,13 @@ const items = [
         link: route('app.MaterialKata.index'),
         // link: '#',
         icon: InboxStackIcon
+    }, 
+    {
+        title: 'Calculadora de precios',
+        description: 'Consulta la calculadora de precios y registra nuevas familias',
+        action: 'Consultar precios y registrar familias',
+        link: route('app.calculadora.index'),
+        icon: CalculatorIcon
     },
 ]
 </script>
