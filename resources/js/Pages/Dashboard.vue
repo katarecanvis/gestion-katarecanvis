@@ -89,13 +89,6 @@ const items = [
         link: route('app.calculadora.index'),
         icon: CalculatorIcon
     },
-    {
-        title: 'Calculadora de precios',
-        description: 'Consulta la calculadora de precios y registra nuevas familias',
-        action: 'Consultar precios y registrar familias',
-        link: route('app.calculadora.index'),
-        icon: CalculatorIcon
-    },
 ]
 </script>
 <template>
