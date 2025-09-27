@@ -253,8 +253,7 @@ Route::middleware(['auth']) // opcional: protege el acceso
 ->where('filename', '[A-Za-z0-9._-]+')              // evita slashes
 ->name('garantias.media');
 
-Route::middleware(['auth']) // opcional: protege el acceso
-->get('/media/proveedores-imgs/{filename}', [GestorPasswordsController::class, 'show'])
+Route::get('/media/proveedores-imgs/{filename}', [GestorPasswordsController::class, 'show'])
 ->where('filename', '[A-Za-z0-9._-]+')              // evita slashes
 ->name('proveedores.media');
 
