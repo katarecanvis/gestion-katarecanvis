@@ -153,21 +153,6 @@ function limpiar(){
                             <span>Atrás</span>
                         </a>
                     </div>
-                    <hr>
-                    <div class="flex justify-between mb-4 py-4">
-                        <button
-                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-2 px-4 rounded inline-flex items-center"
-                            @click="modalCrearFamiliaPrecios = true">
-                            <span>Crear familia de precios</span>
-                        </button>
-                        <button
-                            class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded inline-flex items-center"
-                            @click="modalEliminarFamiliaPrecios = true">
-                            <span>Eliminar familia de precios</span>
-                        </button>
-
-                    </div>
-
                     <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                         <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-4">
 

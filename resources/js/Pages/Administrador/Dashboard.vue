@@ -306,8 +306,6 @@ const items = [
                                 </div>
                             </div>
                         </div>
-
-
                     </section>
                         
                 </div>

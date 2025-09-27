@@ -15,7 +15,8 @@ import {
     ExclamationTriangleIcon,
     CheckCircleIcon,
     CurrencyEuroIcon,
-    InboxStackIcon
+    InboxStackIcon,
+    CalculatorIcon
 } from '@heroicons/vue/24/outline'
 
 const page = usePage();
@@ -24,7 +25,6 @@ const errorPermisos =  computed(() => page.props.flash?.errorPermisos);
 //reactive -> para formularios
 //ref --> variables con `.value`
 //computed-> datos del backend
-
 const items = [
     {
         title: 'Listado de Proveedores',
@@ -80,12 +80,17 @@ const items = [
         description: 'Registra y administra el material de kata',
         action: 'Registrar meterial',
         link: route('app.MaterialKata.index'),
-        // link: '#',
         icon: InboxStackIcon
+    },
+    {
+        title: 'Calculadora de precios',
+        description: 'Consulta la calculadora de precios y registra nuevas familias',
+        action: 'Consultar precios y registrar familias',
+        link: route('app.calculadora.index'),
+        icon: CalculatorIcon
     },
 ]
 </script>
-
 <template>
     <Head title="Inicio" />
     <AuthenticatedLayout>
