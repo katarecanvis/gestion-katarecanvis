@@ -113,7 +113,7 @@ const printPage = () => {
 
 
                             <div class="sm:mt-4">
-                                <h4 class="text-lg font-semibold text-gray-800 ">Muchas gracias♥️!</h4>
+                                <h4 class="text-lg font-semibold text-gray-800 ">Muchas gracias!</h4>
                                 <p class="text-gray-500 ">
                                     Si tiene alguna pregunta sobre este vale, utilice la siguiente información de contacto:
                                 </p>

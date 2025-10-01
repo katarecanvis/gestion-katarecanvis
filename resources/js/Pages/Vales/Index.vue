@@ -387,6 +387,14 @@ function sendFormCrearVale(){
                                                         Eliminar
                                                     </button>
                                                 </MenuItem>
+
+                                                <a 
+                                                    :href="route('app.vale.imprimir', item.id)" 
+                                                    target="_blank"
+                                                    class="block w-full px-4 py-2 text-left text-sm hover:bg-gray-200"
+                                                >
+                                                    Imprimir
+                                                </a>
                                                 
                                             </div>
                                         </MenuItems>

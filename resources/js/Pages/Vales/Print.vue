@@ -39,7 +39,7 @@ const printPage = () => {
                             <!-- Grid -->
                             <div class="flex justify-between">
                                 <div>
-                                    <Link :href="route('dashboard')">
+                                    <Link :href="route('app.dashboard')">
                                         <ApplicationLogo
                                             class="block h-9 w-auto fill-current text-gray-800"
                                         />
@@ -120,7 +120,7 @@ const printPage = () => {
 
 
                             <div class="sm:mt-8">
-                                <h4 class="text-lg font-semibold text-gray-800 dark:text-neutral-200">Muchas gracias♥️!</h4>
+                                <h4 class="text-lg font-semibold text-gray-800 dark:text-neutral-200">Muchas gracias!</h4>
                                 <p class="text-gray-500 dark:text-neutral-500">
                                     Si tiene alguna pregunta sobre este vale, utilice la siguiente información de contacto:
                                 </p>
