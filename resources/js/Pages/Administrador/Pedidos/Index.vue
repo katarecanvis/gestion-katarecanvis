@@ -262,8 +262,8 @@ function sendFormCrearPedido(){
     //     referencia.precio = eurosToCents(referencia.precio)
     // });
     // payload.referencias = ref_en_cents;
-
     // console.log(payload)    
+    
     router.post(route('admin.pedido.store'), payload, {
         onSuccess: () => {
             modalCrearPedido.value = false;
@@ -354,7 +354,7 @@ const formCambiarEstado = reactive({
 function ModalConfirmarPedido(item){
     EstadoModalConfirmarPedido.value = true;
     formCambiarEstado.id = item.id;
-    formCambiarEstado.estado = item.confirmado;
+    formCambiarEstado.estado = 1;
     formCambiarEstado.nombre_cliente = item.nombre_cliente;
 }
 
@@ -439,7 +439,7 @@ function sendFormConfirmarPedido(){
                     <div class="md:flex md:justify-between items-center pt-2">
                         <!-- Botón Crear pedido a la izquierda -->
                         <button
-                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-2  rounded inline-flex items-center my-2 "
+                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-3 px-2 rounded inline-flex items-center my-2 "
                             @click="modalCrearPedido = true"
                         >
                             <span>Crear pedido</span>
@@ -448,10 +448,17 @@ function sendFormConfirmarPedido(){
                         <!-- Links a la derecha -->
                         <div class="md:flex md:space-x-2 sm:grid sm:grid-cols-1 ">
                             <Link 
+                                :href="route('admin.pedidos.confirmados.index.almacen')"
+                                class="bg-orange-500 hover:bg-orange-700 text-white font-bold rounded inline-flex items-center transition shadow-md py-2 px-4"
+                            >
+                                <span>Pedidos confirmados almacen</span>
+                                <svg class="ml-2 h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </Link>
+                            <Link 
                                 :href="route('admin.pedidos.confirmados.index')"
                                 class="bg-green-500 hover:bg-green-700 text-white font-bold rounded inline-flex items-center transition shadow-md py-2 px-4"
                             >
-                                <span>Pedidos confirmados</span>
+                                <span>Pedidos confirmados tienda</span>
                                 <svg class="ml-2 h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                             </Link>
 

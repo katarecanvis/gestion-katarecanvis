@@ -41,6 +41,18 @@ class PedidoController extends BaseController
 
     }
 
+    public function IndexAlmacen()
+    {
+        $pedidosData = Pedido::where('created_at', '>=', now()->subMonths(3))
+            ->where('confirmado',1)
+            ->orderBy('id', 'desc')
+            ->with('user')
+            ->get();
+            // dd('hola');
+            return $this->inertia('Pedidos/ConfirmadosAlmacen', ['pedidosData' => $pedidosData, 'proveedores' => $this->proveedoresArray],true);
+
+    }
+
 
     /**
      * Store a newly created resource in storage.
@@ -108,7 +120,7 @@ class PedidoController extends BaseController
             ]);
             
             $pedidoNew = [
-                'confirmado' => $validated['estado'] == 0 ? 1 : 0,
+                'confirmado' => $validated['estado'],
             ];
 
             Pedido::where('id', $validated['id'])->update($pedidoNew);
@@ -125,6 +137,7 @@ class PedidoController extends BaseController
         }
     }
 
+   
     /**
      * Update the specified resource in storage.
      */
@@ -263,11 +276,7 @@ class PedidoController extends BaseController
         ->with('user')
         ->get();
 
-        // return Inertia::render('Pedidos/RangeSearch', [
-        //     'pedidosData'   => $pedidosData,
-        //     'successToast'  => session('successToast'),
-        //     'proveedores' => $this->proveedoresArray
-        // ]);
+       
 
         return $this->inertia('Pedidos/RangeSearch', [
             'pedidosData'   => $pedidosData,
@@ -284,7 +293,7 @@ class PedidoController extends BaseController
     public function indexConfirmados()
     {
         $pedidosData = Pedido::where('created_at', '>=', now()->subMonths(3))
-        ->where('confirmado',1)
+        ->where('confirmado',2)
         ->orderBy('id', 'desc')
         ->with('user')
         ->get();

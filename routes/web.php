@@ -79,8 +79,6 @@ Route::middleware(['auth'])
     Route::put('/editEstado/{id}',[ValeController::class, 'editEstado' ])->name('vales.update.estado');
     Route::get('/vale/print/{id}',[ValeController::class, 'show' ])->name('vale.imprimir');
 
-
-
     //deudas
     Route::get('/deudas',[DeudaController::class, 'Index'])->name('deudas.index');
     Route::post('/crearDeuda',[DeudaController::class, 'store' ])->name('deuda.store');
@@ -192,6 +190,7 @@ Route::middleware(['auth', 'admin'])
     Route::get('/pedidos/rangeSearchResult', [PedidoController::class, 'rangeSearchResult'])->name('pedidos.rangeSearch.result');
 
     Route::get('/pedidos/confirmados', [PedidoController::class, 'indexConfirmados'])->name('pedidos.confirmados.index');
+    Route::get('/pedidos/confirmados/almacen',[PedidoController::class, 'IndexAlmacen' ])->name('pedidos.confirmados.index.almacen');
     Route::post('/pedidos/confirmados/rangeSearch', [PedidoController::class, 'ConfirmadosRangeSearchPost'])->name('pedidos.confirmados.rangeSearch.post');
     Route::get('/pedidos/confirmados/rangeSearchResult', [PedidoController::class, 'ConfirmadosRangeSearchResult'])->name('pedidos.confirmados.rangeSearch.result');
 
