@@ -112,7 +112,30 @@ const formCalcularPrecio = reactive({
 })
 
 function calcular() {
-    let precioConIva =  parseFloat(formCalcularPrecio.precioNeto) + parseFloat(formCalcularPrecio.intervalo)
+    if (!formCalcularPrecio.familia || !formCalcularPrecio.precioNeto || !formCalcularPrecio.comprador) {
+        return;
+    }
+    
+    // Buscar la familia seleccionada
+    const familiaSeleccionada = precios.value.find(p => p.id === formCalcularPrecio.familia);
+    
+    if (!familiaSeleccionada || !familiaSeleccionada.intervalo) {
+        return;
+    }
+    
+    // Obtener el intervalo basado en el tipo de comprador
+    let intervaloValue = 0;
+    if (formCalcularPrecio.comprador === 'mecanico') {
+        intervaloValue = familiaSeleccionada.intervalo[0][0]; // Posición 0 del primer array
+    } else if (formCalcularPrecio.comprador === 'particular') {
+        intervaloValue = familiaSeleccionada.intervalo[0][1]; // Posición 1 del primer array
+    }
+    
+    // Actualizar el intervalo en el formulario
+    formCalcularPrecio.intervalo = intervaloValue;
+    
+    // Calcular precio final
+    let precioConIva = parseFloat(formCalcularPrecio.precioNeto) + parseFloat(intervaloValue);
     formCalcularPrecio.precio_final = parseFloat((precioConIva * (1 + formCalcularPrecio.iva / 100)).toFixed(2));
 }
 
@@ -153,6 +176,8 @@ function limpiar(){
                             <span>Atrás</span>
                         </a>
                     </div>
+                    <hr>
+
                     <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                         <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-4">
 
@@ -168,47 +193,43 @@ function limpiar(){
                                 <input type="text" id="precioNeto" v-model="formCalcularPrecio.precioNeto"  @change="calcular" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                             </div>
 
-                            <div class="mb-4">
-                                <label class="block text-gray-700 text-lg font-bold mb-2">Intervalo de Precio a Sumar (€):</label>
-                                <div class="flex items-center">
-                                    <div v-if="formCalcularPrecio.familia && precios.find(p => p.id === formCalcularPrecio.familia)?.intervalo">
-                                        <div v-for="(intervaloPar, index) in precios.find(p => p.id === formCalcularPrecio.familia).intervalo" :key="index" class="flex items-center mr-4">
-                                            <input type="radio" :id="'intervalo-' + index + '-0'" :value="intervaloPar[0]" v-model="formCalcularPrecio.intervalo" @change="calcular" class="mr-2">
-                                            <label :for="'intervalo-' + index + '-0'" class="text-gray-700">{{intervaloPar[0] }}€</label>
-
-                                            <input type="radio" :id="'intervalo-' + index + '-1'" :value="intervaloPar[1]" v-model="formCalcularPrecio.intervalo"  @change="calcular" class="mr-2 ml-4">
-                                            <label :for="'intervalo-' + index + '-1'" class="text-gray-700">{{ intervaloPar[1] }}€</label>
-                                        </div>
-                                    </div>
-                                    <div v-else>
-                                        No hay intervalos disponibles para esta familia.
-                                    </div>
+                            <!-- <div class="mb-4" v-if="formCalcularPrecio.familia && formCalcularPrecio.comprador">
+                                <label class="block text-gray-700 text-lg font-bold mb-2">Intervalo Automático (€):</label>
+                                <div class="bg-gray-100 p-3 rounded-md border">
+                                    <span class="text-lg font-semibold text-blue-600">
+                                        {{ formCalcularPrecio.intervalo || 'No calculado' }}€
+                                    </span>
+                                    <p class="text-sm text-gray-600 mt-1">
+                                        {{ formCalcularPrecio.comprador === 'mecanico' ? 'Precio para mecánico' : 'Precio para particular' }}
+                                    </p>
                                 </div>
-                            </div>
+                            </div> -->
 
                             <div class="mb-4">
                                 <label class="block text-gray-700 text-lg font-bold mb-2">Comprador: </label>
                                 <div class="flex items-center">
                                     <div class="flex items-center mr-4">
-                                        <input type="radio"  id="comprador" value="particular" class="mr-2"  v-model="formCalcularPrecio.comprador" @change="calcular">
-                                        <label for="comprador" class="texr-gray-700"> Particular </label>
-
                                         <input type="radio" id="comprador" value="mecanico" class="mr-2 ml-4" v-model="formCalcularPrecio.comprador" @change="calcular">
                                         <label for="comprador" class="texr-gray-700"> Mecánico(Comprador habitual) </label>
-                                    </div>
+                                    
+                                        <input type="radio"  id="comprador" value="particular" class="mr-2 ml-4"  v-model="formCalcularPrecio.comprador" @change="calcular">
+                                        <label for="comprador" class="texr-gray-700"> Particular </label>
+                                        
+                                     </div>
                                 </div>
                             </div>
 
                         </div>
-                        <div v-if="formCalcularPrecio.familia" class="mt-8">
+                        <div v-if="formCalcularPrecio.familia && formCalcularPrecio.comprador && formCalcularPrecio.precioNeto" class="mt-8">
                             <h2 class="text-2xl font-bold mb-4">Resultado:</h2>
                             <div class="bg-gray-100 p-4 rounded-md">
                                 <p><strong>Familia:</strong> {{ precios.find(p => p.id === formCalcularPrecio.familia)?.familia }}</p>
-                                <p><strong>Comprador:</strong> {{ formCalcularPrecio.comprador }}</p>
-                                <p><strong>Intervalo Precio a Sumar:</strong> {{ formCalcularPrecio.intervalo ? formCalcularPrecio.intervalo + '€' : 'No seleccionado' }}</p>
-                                <p><strong>PVP precio:</strong>  {{ formCalcularPrecio.precioNeto }}</p>
+                                <p><strong>Tipo de Comprador:</strong> {{ formCalcularPrecio.comprador === 'mecanico' ? 'Mecánico (Comprador habitual)' : 'Particular' }}</p>
+                                <!-- <p><strong>Intervalo Automático:</strong> {{ formCalcularPrecio.intervalo ? formCalcularPrecio.intervalo + '€' : 'No calculado' }}</p> -->
+                                <p><strong>Precio Neto:</strong> {{ formCalcularPrecio.precioNeto }}€</p>
+                                <p><strong>Precio + Intervalo:</strong> {{ formCalcularPrecio.precioNeto && formCalcularPrecio.intervalo ? (parseFloat(formCalcularPrecio.precioNeto) + parseFloat(formCalcularPrecio.intervalo)).toFixed(2) + '€' : 'No calculado' }}</p>
                                 <p><strong>IVA:</strong> {{ formCalcularPrecio.iva }}%</p>
-                                <p><strong>Precio final con IVA:</strong> {{ formCalcularPrecio.precio_final ? formCalcularPrecio.precio_final + '€' : 'Pendiente' }}</p>
+                                <p><strong>Precio Final con IVA:</strong> {{ formCalcularPrecio.precio_final ? formCalcularPrecio.precio_final + '€' : 'Pendiente' }}</p>
                             </div>
                             
                             <div class="mb-4 mt-4 flex justify-end">
@@ -219,117 +240,6 @@ function limpiar(){
                         </div>
                     </div>
                 </div>
-
-                <div v-if="modalCrearFamiliaPrecios" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
-                    role="dialog" aria-modal="true">
-                    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-                        </div>
-                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen"
-                            aria-hidden="true">&#8203;</span>
-                        <div
-                            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full w-[95vw]">
-                            <form @submit.prevent="sendFormCrearFamiliaPrecios">
-                                <div class="bg-white px-8 pt-8 pb-6 sm:p-10 sm:pb-6">
-                                    <div>
-                                        <div>
-                                            <h3 class="text-2xl leading-6 font-bold text-gray-900 mb-4" id="modal-title">
-                                                Crear FamiliaPrecios
-                                            </h3>
-                                            <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-6">
-                                                <div class="mb-4">
-                                                    <label for="familia" class="block text-gray-700 text-sm font-bold mb-2">Familia:</label>
-                                                    <input type="text" id="familia" v-model="formCreateFamiliaPrecios.familia"
-                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                    <div v-if="errores.familia" class="text-red-500 text-xs italic">{{ errores.familia }}</div>
-                                                </div>
-                                                <div class="mb-4 grid md:grid-cols-2 sm:grid-cols-2 gap-6">
-                                                    <div class="mb-4">
-                                                        <label for="intervalo_1" class="block text-gray-700 text-sm font-bold mb-2">Intervalo 1:</label>
-                                                        <input type="text" id="intervalo_1" v-model="formCreateFamiliaPrecios.intervalo_1"
-                                                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                        <div v-if="errores.intervalo_1" class="text-red-500 text-xs italic">{{ errores.intervalo_1 }}</div>
-                                                    </div>
-                                                    <div class="mb-4">
-                                                        <label for="intervalo_2" class="block text-gray-700 text-sm font-bold mb-2">Intervalo 2:</label>
-                                                        <input type="text" id="intervalo_2" v-model="formCreateFamiliaPrecios.intervalo_2"
-                                                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                        <div v-if="errores.intervalo_2" class="text-red-500 text-xs italic">{{ errores.intervalo_2 }}</div>
-                                                    </div>
-
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                                    <button type="submit"
-                                        class="mt-3 w-full inline-flex justify-center rounded-md border border-green-300 shadow-sm px-4 py-2 bg-white text-base font-medium ml-3 text-green-700 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
-                                        Crear Familia de precios
-                                    </button>
-                                    <button type="button"
-                                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                        @click="modalCrearFamiliaPrecios = false">
-                                        Cerrar
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-
-                <div v-if="modalEliminarFamiliaPrecios" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
-                    role="dialog" aria-modal="true">
-                    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-                        </div>
-                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen"
-                            aria-hidden="true">&#8203;</span>
-                        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full w-[95vw]">
-                            <div class="bg-white px-8 pt-8 pb-6 sm:p-10 sm:pb-6">
-                                <div>
-                                    <div>
-                                        <h3 class="text-2xl leading-6 font-bold text-gray-900 mb-4" id="modal-title">
-                                            Eliminar Familia de Precios
-                                        </h3>
-                                        <form @submit.prevent="sendFormEliminarFamiliaPrecios">
-                                            <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-6 flex justify-between py-2">
-                                                <div class="">
-                                                    <label for="precio" class="block text-gray-700 text-lg font-bold mb-2">Familia:</label>
-                                                    <select id="precio" v-model="FormEliminarFamiliaPrecios.precio_id" class="shadow appearance-none border rounded w-full py-2  text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-                                                        <option v-for="precio in precios" :key="precio.id" :value="precio.id">{{ precio.familia }}</option>
-                                                    </select>
-                                                </div>
-                                                <div class="mt-8">
-                                                    <button type="submit" class="w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:w-full sm:text-sm">
-                                                        Eliminar familia
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                                <button type="button"
-                                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                    @click="modalEliminarFamiliaPrecios = false">
-                                    Cerrar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
-
-
-
-
 
             </div>
         </div>

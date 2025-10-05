@@ -94,6 +94,7 @@ Route::middleware(['auth'])
     Route::get('/pedidos/rangeSearch', [PedidoController::class, 'rangeSearchIndex'])->name('pedidos.rangeSearch');
     Route::post('/pedidos/rangeSearch', [PedidoController::class, 'rangeSearchPost'])->name('pedidos.rangeSearch.post');
     Route::get('/pedidos/rangeSearchResult', [PedidoController::class, 'rangeSearchResult'])->name('pedidos.rangeSearch.result');
+    Route::get('/pedidos/confirmados/almacen',[PedidoController::class, 'IndexAlmacen' ])->name('pedidos.confirmados.index.almacen');
 
     Route::get('/pedidos/confirmados', [PedidoController::class, 'indexConfirmados'])->name('pedidos.confirmados.index');
     Route::post('/pedidos/confirmados/rangeSearch', [PedidoController::class, 'ConfirmadosRangeSearchPost'])->name('pedidos.confirmados.rangeSearch.post');
