@@ -30,24 +30,11 @@ const modalEliminarFamiliaPrecios = ref(false)
 // Datos de ejemplo para vales de crédito
 const precios = computed(() => page.props?.precios ?? []);
 
-
-// Configuración de la tabla
-const tableHeaders = [
-    { text: 'ID', value: 'id', sortable: true },
-    { text: 'Familia', value: 'familia', sortable: true },
-    { text: 'Intervalo', value: 'intervalo', sortable: true },
-    { text: 'Acciones', value: 'actions', sortable: false }
-];
-
-const formCreateFamiliaPrecios = reactive({
-    familia: '',
-    intervalo: ''
-});
 const FormEliminarFamiliaPrecios = reactive({
     precio_id: '',
 });
 
-//crear
+//eliminar
 function sendFormEliminarFamiliaPrecios(){
     router.post(route('admin.calculadora.destroy',FormEliminarFamiliaPrecios.precio_id), FormEliminarFamiliaPrecios, {
         onSuccess: () => {
@@ -101,7 +88,6 @@ function sendFormCrearFamiliaPrecios(){
 }
 
 
-
 const formCalcularPrecio = reactive({
     familia: '',
     precioNeto: '',
@@ -129,6 +115,8 @@ function calcular() {
         intervaloValue = familiaSeleccionada.intervalo[0][0]; // Posición 0 del primer array
     } else if (formCalcularPrecio.comprador === 'particular') {
         intervaloValue = familiaSeleccionada.intervalo[0][1]; // Posición 1 del primer array
+    } else if (formCalcularPrecio.comprador === 'piezas_encargado') {
+        intervaloValue = familiaSeleccionada.intervalo[0][2]; // Posición 2 del primer array
     }
     
     // Actualizar el intervalo en el formulario
@@ -146,7 +134,6 @@ function limpiar(){
     formCalcularPrecio.comprador = '';
     formCalcularPrecio.precio_final = null; 
 }
-
 
 //<------END EDITAR VALE VALUES----->
 </script>
@@ -206,18 +193,6 @@ function limpiar(){
                                 <input type="text" id="precioNeto" v-model="formCalcularPrecio.precioNeto"  @change="calcular" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                             </div>
 
-                            <!-- <div class="mb-4" v-if="formCalcularPrecio.familia && formCalcularPrecio.comprador">
-                                <label class="block text-gray-700 text-lg font-bold mb-2">Intervalo Automático (€):</label>
-                                <div class="bg-gray-100 p-3 rounded-md border">
-                                    <span class="text-lg font-semibold text-blue-600">
-                                        {{ formCalcularPrecio.intervalo || 'No calculado' }}€
-                                    </span>
-                                    <p class="text-sm text-gray-600 mt-1">
-                                        {{ formCalcularPrecio.comprador === 'mecanico' ? 'Precio para mecánico' : 'Precio para particular' }}
-                                    </p>
-                                </div>
-                            </div> -->
-
                             <div class="mb-4">
                                 <label class="block text-gray-700 text-lg font-bold mb-2">Comprador: </label>
                                 <div class="flex items-center">
@@ -227,7 +202,9 @@ function limpiar(){
                                     
                                         <input type="radio"  id="comprador" value="particular" class="mr-2 ml-4"  v-model="formCalcularPrecio.comprador" @change="calcular">
                                         <label for="comprador" class="texr-gray-700"> Particular </label>
-                                        
+
+                                        <input type="radio"  id="comprador" value="piezas_encargado" class="mr-2 ml-4"  v-model="formCalcularPrecio.comprador" @change="calcular">
+                                        <label for="comprador" class="texr-gray-700"> Piezas encargado </label>
                                      </div>
                                 </div>
                             </div>
@@ -237,7 +214,7 @@ function limpiar(){
                             <h2 class="text-2xl font-bold mb-4">Resultado:</h2>
                             <div class="bg-gray-100 p-4 rounded-md">
                                 <p><strong>Familia:</strong> {{ precios.find(p => p.id === formCalcularPrecio.familia)?.familia }}</p>
-                                <p><strong>Tipo de Comprador:</strong> {{ formCalcularPrecio.comprador === 'mecanico' ? 'Mecánico (Comprador habitual)' : 'Particular' }}</p>
+                                <p><strong>Tipo de Comprador:</strong> {{ formCalcularPrecio.comprador === 'mecanico' ? 'Mecánico (Comprador habitual)' : formCalcularPrecio.comprador === 'particular' ? 'Particular' : 'Piezas encargado' }}</p>
                                 <!-- <p><strong>Intervalo Automático:</strong> {{ formCalcularPrecio.intervalo ? formCalcularPrecio.intervalo + '€' : 'No calculado' }}</p> -->
                                 <p><strong>Precio Neto:</strong> {{ formCalcularPrecio.precioNeto }}€</p>
                                 <p><strong>Precio + Intervalo:</strong> {{ formCalcularPrecio.precioNeto && formCalcularPrecio.intervalo ? (parseFloat(formCalcularPrecio.precioNeto) + parseFloat(formCalcularPrecio.intervalo)).toFixed(2) + '€' : 'No calculado' }}</p>
@@ -277,18 +254,24 @@ function limpiar(){
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="errores.familia" class="text-red-500 text-xs italic">{{ errores.familia }}</div>
                                                 </div>
-                                                <div class="mb-4 grid md:grid-cols-2 sm:grid-cols-2 gap-6">
+                                                <div class="mb-4 grid md:grid-cols-3 sm:grid-cols-3 gap-6">
                                                     <div class="mb-4">
-                                                        <label for="intervalo_1" class="block text-gray-700 text-sm font-bold mb-2">Intervalo 1 (Mecánico):</label>
+                                                        <label for="intervalo_1" class="block text-gray-700 text-sm font-bold mb-2">Mecánico:</label>
                                                         <input type="text" id="intervalo_1" v-model="formCreateFamiliaPrecios.intervalo_1"
                                                             class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                         <div v-if="errores.intervalo_1" class="text-red-500 text-xs italic">{{ errores.intervalo_1 }}</div>
                                                     </div>
                                                     <div class="mb-4">
-                                                        <label for="intervalo_2" class="block text-gray-700 text-sm font-bold mb-2">Intervalo 2 (Particular):</label>
+                                                        <label for="intervalo_2" class="block text-gray-700 text-sm font-bold mb-2">Particular:</label>
                                                         <input type="text" id="intervalo_2" v-model="formCreateFamiliaPrecios.intervalo_2"
                                                             class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                         <div v-if="errores.intervalo_2" class="text-red-500 text-xs italic">{{ errores.intervalo_2 }}</div>
+                                                    </div>
+                                                    <div class="mb-4">
+                                                        <label for="intervalo_3" class="block text-gray-700 text-sm font-bold mb-2">Piezas encargado:</label>
+                                                        <input type="text" id="intervalo_3" v-model="formCreateFamiliaPrecios.intervalo_3"
+                                                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                                        <div v-if="errores.intervalo_3" class="text-red-500 text-xs italic">{{ errores.intervalo_3 }}</div>
                                                     </div>
                                                 </div>
 
@@ -357,12 +340,6 @@ function limpiar(){
                         </div>
                     </div>
                 </div>
-
-
-
-
-
-
 
             </div>
         </div>

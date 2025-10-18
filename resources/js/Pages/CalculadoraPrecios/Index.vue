@@ -30,78 +30,6 @@ const modalEliminarFamiliaPrecios = ref(false)
 // Datos de ejemplo para vales de crédito
 const precios = computed(() => page.props?.precios ?? []);
 
-
-// Configuración de la tabla
-const tableHeaders = [
-    { text: 'ID', value: 'id', sortable: true },
-    { text: 'Familia', value: 'familia', sortable: true },
-    { text: 'Intervalo', value: 'intervalo', sortable: true },
-    { text: 'Acciones', value: 'actions', sortable: false }
-];
-
-const formCreateFamiliaPrecios = reactive({
-    familia: '',
-    intervalo: ''
-});
-const FormEliminarFamiliaPrecios = reactive({
-    precio_id: '',
-});
-
-//crear
-function sendFormEliminarFamiliaPrecios(){
-    router.post(route('app.calculadora.destroy',FormEliminarFamiliaPrecios.precio_id), FormEliminarFamiliaPrecios, {
-        onSuccess: () => {
-            modalEliminarFamiliaPrecios.value = false;
-            Swal.fire({
-                toast: true,
-                position: 'top-end',   // esquina superior derecha
-                icon: 'success',
-                title: mensajeExitoToast.value ?? 'Familia de precios eliminada correctamente',
-                showConfirmButton: false,
-                timer: 2000,
-                timerProgressBar: true
-            })
-            Object.keys(FormEliminarFamiliaPrecios).forEach(key => FormEliminarFamiliaPrecios[key] = '');
-            erroresDel.value = {}; 
-            mensajeError.value = '';
-        },
-        onError: (err) => {
-            erroresDel.value = err; 
-            mensajeExito.value = ''; 
-        },
-        onFinish: () => {
-        }
-    });
-}
-//crear
-function sendFormCrearFamiliaPrecios(){
-    router.post(route('app.calculadora.store'), formCreateFamiliaPrecios, {
-        onSuccess: () => {
-            modalCrearFamiliaPrecios.value = false;
-            Swal.fire({
-                toast: true,
-                position: 'top-end',   // esquina superior derecha
-                icon: 'success',
-                title: mensajeExitoToast.value ?? 'Familia de precios creada correctamente',
-                showConfirmButton: false,
-                timer: 2000,
-                timerProgressBar: true
-            })
-            Object.keys(formCreateFamiliaPrecios).forEach(key => formCreateFamiliaPrecios[key] = '');
-            errores.value = {}; 
-            mensajeError.value = '';
-        },
-        onError: (err) => {
-            errores.value = err; 
-            mensajeExito.value = ''; 
-        },
-        onFinish: () => {
-        }
-    });
-}
-
-
-
 const formCalcularPrecio = reactive({
     familia: '',
     precioNeto: '',
@@ -129,6 +57,8 @@ function calcular() {
         intervaloValue = familiaSeleccionada.intervalo[0][0]; // Posición 0 del primer array
     } else if (formCalcularPrecio.comprador === 'particular') {
         intervaloValue = familiaSeleccionada.intervalo[0][1]; // Posición 1 del primer array
+    } else if (formCalcularPrecio.comprador === 'piezas_encargado') {
+        intervaloValue = familiaSeleccionada.intervalo[0][2]; // Posición 2 del primer array
     }
     
     // Actualizar el intervalo en el formulario
@@ -180,31 +110,16 @@ function limpiar(){
 
                     <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                         <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-4">
-
                             <div class="mb-4">
                                 <label for="precio" class="block text-gray-700 text-lg font-bold mb-2">Familia:</label>
                                 <select id="precio" v-model="formCalcularPrecio.familia" @change="calcular" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                     <option v-for="precio in precios" :key="precio.id" :value="precio.id">{{ precio.familia }}</option>
                                 </select>
                             </div>
-
                             <div class="mb-4">
                                 <label for="precioNeto" class="block text-gray-700 text-lg font-bold mb-2">Precio Neto:</label>
                                 <input type="text" id="precioNeto" v-model="formCalcularPrecio.precioNeto"  @change="calcular" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                             </div>
-
-                            <!-- <div class="mb-4" v-if="formCalcularPrecio.familia && formCalcularPrecio.comprador">
-                                <label class="block text-gray-700 text-lg font-bold mb-2">Intervalo Automático (€):</label>
-                                <div class="bg-gray-100 p-3 rounded-md border">
-                                    <span class="text-lg font-semibold text-blue-600">
-                                        {{ formCalcularPrecio.intervalo || 'No calculado' }}€
-                                    </span>
-                                    <p class="text-sm text-gray-600 mt-1">
-                                        {{ formCalcularPrecio.comprador === 'mecanico' ? 'Precio para mecánico' : 'Precio para particular' }}
-                                    </p>
-                                </div>
-                            </div> -->
-
                             <div class="mb-4">
                                 <label class="block text-gray-700 text-lg font-bold mb-2">Comprador: </label>
                                 <div class="flex items-center">
@@ -214,24 +129,24 @@ function limpiar(){
                                     
                                         <input type="radio"  id="comprador" value="particular" class="mr-2 ml-4"  v-model="formCalcularPrecio.comprador" @change="calcular">
                                         <label for="comprador" class="texr-gray-700"> Particular </label>
-                                        
+
+                                        <input type="radio"  id="comprador" value="piezas_encargado" class="mr-2 ml-4"  v-model="formCalcularPrecio.comprador" @change="calcular">
+                                        <label for="comprador" class="texr-gray-700"> Piezas encargado </label>
                                      </div>
                                 </div>
                             </div>
-
                         </div>
                         <div v-if="formCalcularPrecio.familia && formCalcularPrecio.comprador && formCalcularPrecio.precioNeto" class="mt-8">
                             <h2 class="text-2xl font-bold mb-4">Resultado:</h2>
                             <div class="bg-gray-100 p-4 rounded-md">
                                 <p><strong>Familia:</strong> {{ precios.find(p => p.id === formCalcularPrecio.familia)?.familia }}</p>
-                                <p><strong>Tipo de Comprador:</strong> {{ formCalcularPrecio.comprador === 'mecanico' ? 'Mecánico (Comprador habitual)' : 'Particular' }}</p>
+                                <p><strong>Tipo de Comprador:</strong> {{ formCalcularPrecio.comprador === 'mecanico' ? 'Mecánico (Comprador habitual)' : formCalcularPrecio.comprador === 'particular' ? 'Particular' : 'Piezas encargado' }}</p>
                                 <!-- <p><strong>Intervalo Automático:</strong> {{ formCalcularPrecio.intervalo ? formCalcularPrecio.intervalo + '€' : 'No calculado' }}</p> -->
                                 <p><strong>Precio Neto:</strong> {{ formCalcularPrecio.precioNeto }}€</p>
                                 <p><strong>Precio + Intervalo:</strong> {{ formCalcularPrecio.precioNeto && formCalcularPrecio.intervalo ? (parseFloat(formCalcularPrecio.precioNeto) + parseFloat(formCalcularPrecio.intervalo)).toFixed(2) + '€' : 'No calculado' }}</p>
                                 <p><strong>IVA:</strong> {{ formCalcularPrecio.iva }}%</p>
                                 <p><strong>Precio Final con IVA:</strong> {{ formCalcularPrecio.precio_final ? formCalcularPrecio.precio_final + '€' : 'Pendiente' }}</p>
                             </div>
-                            
                             <div class="mb-4 mt-4 flex justify-end">
                                 <button @click="limpiar" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
                                     Restablecer valores
@@ -240,6 +155,7 @@ function limpiar(){
                         </div>
                     </div>
                 </div>
+
 
             </div>
         </div>

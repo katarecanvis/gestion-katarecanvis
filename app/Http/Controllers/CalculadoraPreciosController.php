@@ -20,12 +20,12 @@ class CalculadoraPreciosController extends BaseController
                 'familia' => 'required|string|max:255',
                 'intervalo_1' => 'required|numeric',
                 'intervalo_2' => 'required|numeric',
-         
+                'intervalo_3' => 'required|numeric',
             ]);
 
             $data_to_save = [
                 'familia' => $validated['familia'],
-                'intervalo' => [[(int)$validated['intervalo_1'],(int)$validated['intervalo_2']]]
+                'intervalo' => [[(int)$validated['intervalo_1'],(int)$validated['intervalo_2'],(int)$validated['intervalo_3']]]
             ];
 
             CalculadoraPrecios::create($data_to_save);
