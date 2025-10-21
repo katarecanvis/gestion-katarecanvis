@@ -30,6 +30,13 @@ const modalEliminarFamiliaPrecios = ref(false)
 // Datos de ejemplo para vales de crédito
 const precios = computed(() => page.props?.precios ?? []);
 
+const formCreateFamiliaPrecios = reactive({
+    familia: '',
+    intervalo_1: '',
+    intervalo_2: '',
+    intervalo_3: '',
+});
+
 const FormEliminarFamiliaPrecios = reactive({
     precio_id: '',
 });
