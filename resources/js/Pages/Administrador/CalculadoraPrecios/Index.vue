@@ -130,8 +130,12 @@ function calcular() {
     formCalcularPrecio.intervalo = intervaloValue;
     
     // Calcular precio final
-    let precioConIva = parseFloat(formCalcularPrecio.precioNeto) + parseFloat(intervaloValue);
-    formCalcularPrecio.precio_final = parseFloat((precioConIva * (1 + formCalcularPrecio.iva / 100)).toFixed(2));
+    let precioNeto = parseFloat(formCalcularPrecio.precioNeto);
+    let ivaDecimal = formCalcularPrecio.iva / 100;
+    let intervalo = parseFloat(intervaloValue);
+
+    let precioConIva = precioNeto * (1 + ivaDecimal);
+    formCalcularPrecio.precio_final = parseFloat((precioConIva + intervalo).toFixed(2));
 }
 
 function limpiar(){
