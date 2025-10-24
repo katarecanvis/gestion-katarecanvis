@@ -126,11 +126,10 @@ class ValeController extends BaseController
             ]);
 
             //remplaza cantidades a centimos para trabajar con ellos mejor
-            $validated['cantidad_inicial'] = (int) round(floatval(str_replace(',', '.', $validated['cantidad_inicial'])) * 100);
-            $validated['cantidad_actual'] = (int) round(floatval(str_replace(',', '.', $validated['cantidad_actual'])) * 100);
+            // $validated['cantidad_inicial'] = (int) round(floatval(str_replace(',', '.', $validated['cantidad_inicial'])) * 100);
+            // $validated['cantidad_actual'] = (int) round(floatval(str_replace(',', '.', $validated['cantidad_actual'])) * 100);
             
             Vale::where('id', $id)->update($validated);
-
             return redirect()->back()->with('successToast', 'Vale editado con exito.');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
