@@ -40,6 +40,7 @@ const EstadomodalEditarGarantia = ref(false)
 
 const EstadomodalEditarPdf = ref(false)
 const EstadomodalEditarImg = ref(false)
+const EstadomodalSubirDocumentos = ref(false)
 
 const modalShowDoc = ref(false)
 const modalShowImg = ref(false)
@@ -62,17 +63,21 @@ const garantiaData = computed(() => {
 
 
 
+const tiendas = ['VILAFRANCA', 'VENDRELL', 'TARRAGONA', 'IGUALADA', 'VILA-LOGISTICA'];
+
 // Configuración de la tabla
 const tableHeaders = [
     { text: 'ID', value: 'id', sortable: true },
     { text: 'Proveedor', value: 'proveedor', sortable: true },
     { text: 'Teléfono Cliente', value: 'telefono_cliente', sortable: true },
     { text: 'Nombre Cliente', value: 'nombre_cliente', sortable: true },
+    { text: 'Tienda', value: 'tienda', sortable: true },
     { text: 'Estado Garantía', value: 'estado_garantia', sortable: true },
     { text: 'Referencia', value: 'referencia', sortable: true },
     { text: 'Registrado por', value: 'usuario_registra', sortable: true },
     { text: 'Garantia PDF', value: 'documento_pdf', sortable: true },
     { text: 'Ficha tecnica', value: 'imagen_ficha', sortable: true },
+    { text: 'Fecha registro', value: 'created_at', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];
 
@@ -83,6 +88,7 @@ const formCrearGarantia = reactive({
     telefono_cliente : '' ,
     nombre_cliente : '' ,
     referencia : '' ,
+    tienda: '',
     documento_pdf: null , 
     imagen_ficha: null , 
     estado_garantia: 'pendiente',
@@ -207,6 +213,7 @@ const formEditarGarantia = reactive({
     telefono_cliente : '' ,
     nombre_cliente : '' ,
     referencia: '' , 
+    tienda: '',
     // imagen_ficha: null , 
     estado_garantia: '',
 })
@@ -219,6 +226,7 @@ function showModalEditar(item){
     formEditarGarantia.telefono_cliente  = item.telefono_cliente  
     formEditarGarantia.nombre_cliente  = item.nombre_cliente  
     formEditarGarantia.referencia  = item.referencia  
+    formEditarGarantia.tienda  = item.tienda  
     // formEditarGarantia.documento_pdf = item.documento_pdf  
     // formEditarGarantia.imagen_ficha = item.imagen_ficha  
     formEditarGarantia.estado_garantia = item.estado_garantia
@@ -384,6 +392,73 @@ function sendFormEditarImg(){
 
 
 
+/* === MODAL COMBINADO: SUBIR DOCUMENTOS === */
+const formSubirDocumentos = reactive({
+    id: '',
+    documento_pdf: null,
+    imagen_ficha: null,
+})
+const erroresSubir = ref({})
+
+function showModalSubirDocumentos(item) {
+    formSubirDocumentos.id = item.id
+    formSubirDocumentos.documento_pdf = null
+    formSubirDocumentos.imagen_ficha = null
+    erroresSubir.value = {}
+    EstadomodalSubirDocumentos.value = true
+}
+
+function handleInputSubirDoc(e) {
+    formSubirDocumentos.documento_pdf = e.target.files?.[0] ?? null
+}
+function handleInputSubirImg(e) {
+    formSubirDocumentos.imagen_ficha = e.target.files?.[0] ?? null
+}
+
+async function sendFormSubirDocumentos() {
+    const id = formSubirDocumentos.id
+    const promises = []
+
+    if (formSubirDocumentos.documento_pdf) {
+        promises.push(
+            new Promise((resolve, reject) => {
+                router.post(
+                    route('app.garantia.update.pdf', id),
+                    { documento_pdf: formSubirDocumentos.documento_pdf },
+                    { onSuccess: resolve, onError: (e) => { erroresSubir.value = { ...erroresSubir.value, ...e }; reject(e) } }
+                )
+            })
+        )
+    }
+
+    if (formSubirDocumentos.imagen_ficha) {
+        promises.push(
+            new Promise((resolve, reject) => {
+                router.post(
+                    route('app.garantia.update.img', id),
+                    { imagen_ficha: formSubirDocumentos.imagen_ficha },
+                    { onSuccess: resolve, onError: (e) => { erroresSubir.value = { ...erroresSubir.value, ...e }; reject(e) } }
+                )
+            })
+        )
+    }
+
+    if (promises.length === 0) return
+
+    try {
+        await Promise.all(promises)
+        Swal.fire({
+            toast: true, position: 'top-end', icon: 'success',
+            title: 'Documentos subidos correctamente',
+            showConfirmButton: false, timer: 2500, timerProgressBar: true
+        })
+        EstadomodalSubirDocumentos.value = false
+    } catch (_) {
+        // errores ya asignados
+    }
+}
+/* === END MODAL COMBINADO === */
+
 
 // $table->string('proveedor');
 //             $table->string('telefono_cliente');
@@ -444,7 +519,7 @@ function sendFormEditarImg(){
                             class="space-y-4 my-11"
                             :headers="tableHeaders" 
                             :items="garantiaData"
-                            :search-field="['telefono','nombre','matricula','usuario_registra','referencia']" 
+                            :search-field="['telefono','nombre','matricula','usuario_registra','referencia','tienda']" 
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                             :loading="false"
@@ -453,6 +528,10 @@ function sendFormEditarImg(){
                         >
                             <!-- checkbox del header -->
                            
+                            <template #item-created_at="item">
+                                {{ item.created_at ? new Date(item.created_at).toLocaleDateString('es-ES') : '-' }}
+                            </template>
+
                             <template #item-estado_garantia="item">
                                 <span :class="{
                                     'px-2 py-1 rounded-full text-xs font-medium': true,
@@ -466,37 +545,53 @@ function sendFormEditarImg(){
                             </template>
 
                             <template #item-documento_pdf="item">
-                                <button
-                                    v-if="item.documento_pdf"
-                                    class="bg-cyan-300 hover:bg-cyan-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
-                                    @click="showDoc(item)"
+                                <div class="flex justify-center items-center">
+                                    <button
+                                        v-if="item.documento_pdf"
+                                        @click="showDoc(item)"
+                                        title="Ver documento de garantía"
+                                        class="p-2 rounded-full bg-green-100 text-green-700 hover:bg-green-600 hover:text-white transition-all shadow-sm"
                                     >
-                                        Ver pdf
-                                </button>
-                                <button
-                                    v-else="item.documento_pdf"
-                                    class="bg-cyan-300 hover:bg-cyan-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
-                                    @click="showModalEditarPdf(item)
-                                    ">
-                                        Subir pdf
-                                </button>
-
-
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </button>
+                                    <button
+                                        v-else
+                                        @click="showModalSubirDocumentos(item)"
+                                        title="Sin documento - Clic para subir"
+                                        class="p-2 rounded-full bg-red-100 text-red-600 hover:bg-red-600 hover:text-white transition-all shadow-sm"
+                                    >
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </button>
+                                </div>
                             </template>
 
                             <template #item-imagen_ficha="item">
-                                <button 
-                                    v-if="item.imagen_ficha"
-                                    class="bg-emerald-300 hover:bg-emerald-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
-                                    @click="showImg(item)">
-                                    Ver ficha
-                                </button>
-                                <button 
-                                    v-else="item.imagen_ficha"
-                                    class="bg-emerald-300 hover:bg-emerald-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
-                                    @click="showModalEditarImg(item)">
-                                    Subir ficha tecnica
-                                </button>
+                                <div class="flex justify-center items-center">
+                                    <button 
+                                        v-if="item.imagen_ficha"
+                                        @click="showImg(item)"
+                                        title="Ver ficha técnica"
+                                        class="p-2 rounded-full bg-green-100 text-green-700 hover:bg-green-600 hover:text-white transition-all shadow-sm"
+                                    >
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </button>
+                                    <button 
+                                        v-else
+                                        @click="showModalSubirDocumentos(item)"
+                                        title="Sin ficha técnica - Clic para subir"
+                                        class="p-2 rounded-full bg-red-100 text-red-600 hover:bg-red-600 hover:text-white transition-all shadow-sm"
+                                    >
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </button>
+                                </div>
                             </template>
                         
 
@@ -540,6 +635,11 @@ function sendFormEditarImg(){
                                                     </button>
                                                 </MenuItem>
 
+                                                <MenuItem>
+                                                    <button @click="showModalSubirDocumentos(item)" class="block w-full px-4 py-2 text-left text-sm font-semibold text-indigo-700 hover:bg-indigo-50 border-t border-gray-100">
+                                                        📎 Subir documentos
+                                                    </button>
+                                                </MenuItem>
 
                                             </div>
                                         </MenuItems>
@@ -584,7 +684,7 @@ function sendFormEditarImg(){
                                                 <div class="mb-4">
                                                     <label for="telefono_cliente"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Teléfono Cliente:</label>
-                                                    <input type="text" id="telefono_cliente" v-model="formCrearGarantia.telefono_cliente"
+                                                    <input type="text" id="telefono_cliente" maxlength="30" v-model="formCrearGarantia.telefono_cliente"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="errores.telefono_cliente" class="text-red-500 text-xs italic">{{ errores.telefono_cliente }}</div>
                                                 </div>
@@ -602,6 +702,18 @@ function sendFormEditarImg(){
                                                     <input type="text" id="referencia" v-model="formCrearGarantia.referencia"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="errores.referencia" class="text-red-500 text-xs italic">{{ errores.referencia }}</div>
+                                                </div>
+                                                <div class="mb-4">
+                                                    <label for="tienda"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Tienda:</label>
+                                                    <select id="tienda" v-model="formCrearGarantia.tienda"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                                        <option value="" disabled>Selecciona una tienda</option>
+                                                        <option v-for="t in tiendas" :key="t" :value="t">
+                                                            {{ t }}
+                                                        </option>
+                                                    </select>
+                                                    <div v-if="errores.tienda" class="text-red-500 text-xs italic">{{ errores.tienda }}</div>
                                                 </div>
                                                 
                                             </div>
@@ -738,7 +850,7 @@ function sendFormEditarImg(){
                                                 <div class="mb-4">
                                                     <label for="telefono_cliente"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Teléfono Cliente:</label>
-                                                    <input type="text" id="telefono_cliente" v-model="formEditarGarantia.telefono_cliente"
+                                                    <input type="text" id="telefono_cliente" maxlength="30" v-model="formEditarGarantia.telefono_cliente"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="erroresEditar.telefono_cliente" class="text-red-500 text-xs italic">{{ erroresEditar.telefono_cliente }}</div>
                                                 </div>
@@ -750,8 +862,27 @@ function sendFormEditarImg(){
                                                     <div v-if="erroresEditar.nombre_cliente" class="text-red-500 text-xs italic">{{ erroresEditar.nombre_cliente }}</div>
                                                 </div>
                                                 <div class="mb-4">
+                                                    <label for="referencia"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Referencia:</label>
+                                                    <input type="text" id="referencia" v-model="formEditarGarantia.referencia"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                                    <div v-if="erroresEditar.referencia" class="text-red-500 text-xs italic">{{ erroresEditar.referencia }}</div>
+                                                </div>
+                                                <div class="mb-4">
+                                                    <label for="tienda"
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Tienda:</label>
+                                                    <select id="tienda" v-model="formEditarGarantia.tienda"
+                                                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                                        <option value="" disabled>Selecciona una tienda</option>
+                                                        <option v-for="t in tiendas" :key="t" :value="t">
+                                                            {{ t }}
+                                                        </option>
+                                                    </select>
+                                                    <div v-if="erroresEditar.tienda" class="text-red-500 text-xs italic">{{ erroresEditar.tienda }}</div>
+                                                </div>
+                                                <div class="mb-4">
                                                     <label for="estado_garantia"
-                                                        class="block text-gray-700 text-sm font-bold mb-2">Estado Deuda:</label>
+                                                        class="block text-gray-700 text-sm font-bold mb-2">Estado Garantía:</label>
                                                     <select id="estado_garantia" v-model="formEditarGarantia.estado_garantia"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                         <option v-for="estado in ['pendiente','completada','rechazada']" :key="estado" :value="estado">
@@ -939,6 +1070,106 @@ function sendFormEditarImg(){
                     </div>
                 </div>
 
+
+
+                <!-- ===== MODAL COMBINADO: SUBIR DOCUMENTOS ===== -->
+                <div v-if="EstadomodalSubirDocumentos" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-subir-title" role="dialog" aria-modal="true">
+                    <div class="flex items-center justify-center min-h-screen p-4">
+                        <div class="fixed inset-0 bg-gray-600 bg-opacity-75 transition-opacity" @click="EstadomodalSubirDocumentos = false"></div>
+                        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden z-10">
+
+                            <!-- Header -->
+                            <div class="bg-indigo-600 px-6 py-4 flex items-center justify-between">
+                                <h3 class="text-white text-lg font-bold" id="modal-subir-title">📎 Subir documentos de garantía</h3>
+                                <button @click="EstadomodalSubirDocumentos = false" class="text-indigo-200 hover:text-white transition">
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+
+                            <!-- Body: 2 paneles -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+
+                                <!-- Panel izquierdo: Documento garantía -->
+                                <div class="p-6 flex flex-col gap-3">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-2xl">📄</span>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Documento de garantía</p>
+                                            <p class="text-xs text-gray-500">PDF o foto del documento</p>
+                                        </div>
+                                    </div>
+
+                                    <label
+                                        class="flex flex-col items-center justify-center border-2 border-dashed border-cyan-300 rounded-xl p-6 cursor-pointer bg-cyan-50 hover:bg-cyan-100 transition min-h-[140px] relative"
+                                    >
+                                        <input
+                                            type="file"
+                                            accept="application/pdf,image/jpeg,image/png,image/jpg"
+                                            class="absolute inset-0 opacity-0 cursor-pointer"
+                                            @change="handleInputSubirDoc"
+                                        />
+                                        <svg class="h-8 w-8 text-cyan-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                        <span class="text-sm text-cyan-600 font-medium text-center">
+                                            <span v-if="formSubirDocumentos.documento_pdf">✅ {{ formSubirDocumentos.documento_pdf.name }}</span>
+                                            <span v-else>Arrastra o pulsa para seleccionar<br><span class="text-xs text-gray-400">PDF, JPG, PNG</span></span>
+                                        </span>
+                                    </label>
+
+                                    <div v-if="erroresSubir.documento_pdf" class="text-red-500 text-xs">{{ erroresSubir.documento_pdf }}</div>
+                                </div>
+
+                                <!-- Panel derecho: Ficha técnica -->
+                                <div class="p-6 flex flex-col gap-3">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-2xl">🖼️</span>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Ficha técnica</p>
+                                            <p class="text-xs text-gray-500">Foto de la ficha del recambio</p>
+                                        </div>
+                                    </div>
+
+                                    <label
+                                        class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-300 rounded-xl p-6 cursor-pointer bg-emerald-50 hover:bg-emerald-100 transition min-h-[140px] relative"
+                                    >
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/jpg"
+                                            class="absolute inset-0 opacity-0 cursor-pointer"
+                                            @change="handleInputSubirImg"
+                                        />
+                                        <svg class="h-8 w-8 text-emerald-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span class="text-sm text-emerald-600 font-medium text-center">
+                                            <span v-if="formSubirDocumentos.imagen_ficha">✅ {{ formSubirDocumentos.imagen_ficha.name }}</span>
+                                            <span v-else>Arrastra o pulsa para seleccionar<br><span class="text-xs text-gray-400">JPG, PNG</span></span>
+                                        </span>
+                                    </label>
+
+                                    <div v-if="erroresSubir.imagen_ficha" class="text-red-500 text-xs">{{ erroresSubir.imagen_ficha }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    @click="EstadomodalSubirDocumentos = false"
+                                    class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm hover:bg-gray-100 transition"
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="sendFormSubirDocumentos"
+                                    :disabled="!formSubirDocumentos.documento_pdf && !formSubirDocumentos.imagen_ficha"
+                                    class="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                                >
+                                    Subir documentos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== END MODAL COMBINADO ===== -->
 
 
                 <!-- modals ver documentos e imagenes -->

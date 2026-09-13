@@ -66,10 +66,11 @@ class GarantiaController extends BaseController
 
             $validated = $request->validate([
                 'proveedor' =>  'required|string|max:255',
-                'telefono_cliente' => 'required|numeric|digits_between:9,10',
+                'telefono_cliente' => 'required|string|max:30',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencia' => 'required|string|max:255',
-                'documento_pdf' => 'nullable|file|mimes:pdf',
+                'tienda' => 'required|string|in:VILAFRANCA,VENDRELL,TARRAGONA,IGUALADA,VILA-LOGISTICA',
+                'documento_pdf' => 'nullable|file|mimes:pdf,jpeg,png,jpg',
                 'imagen_ficha' => 'nullable|image|mimes:jpeg,png,jpg',
                 'estado_garantia' => 'required|string|in:pendiente,completada,rechazada',
             ]);
@@ -142,9 +143,10 @@ class GarantiaController extends BaseController
 
             $validated = $request->validate([
                 'proveedor' =>  'required|string|max:255',
-                'telefono_cliente' => 'required|numeric|digits_between:9,10',
+                'telefono_cliente' => 'required|string|max:30',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencia' => 'required|string|max:255',
+                'tienda' => 'required|string|in:VILAFRANCA,VENDRELL,TARRAGONA,IGUALADA,VILA-LOGISTICA',
                 'estado_garantia' => 'required|string|in:pendiente,completada,rechazada',
             ]);
 
@@ -175,7 +177,7 @@ class GarantiaController extends BaseController
 
             // dd($request->all());
             $validated = $request->validate([
-                'documento_pdf' => 'required|file|mimes:pdf',
+                'documento_pdf' => 'required|file|mimes:pdf,jpeg,png,jpg',
                 // 'imagen_ficha' => 'required|image|mimes:jpeg,png,jpg',
             ]);
 

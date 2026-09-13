@@ -63,7 +63,7 @@ class PedidoController extends BaseController
 
             $validated = $request->validate([
                 'proveedor' => 'required|string|max:255',
-                'telefono_cliente' => 'required|numeric|digits_between:9,10',
+                'telefono_cliente' => 'required|string|max:30',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencias' => 'nullable|array',
                 'precio_final' => 'required|numeric|min:0',
@@ -148,7 +148,7 @@ class PedidoController extends BaseController
             $validated = $request->validate([
                 'id' => 'required',
                 'proveedor' => 'required|string|max:255',
-                'telefono_cliente' => 'required|numeric|digits_between:9,10',
+                'telefono_cliente' => 'required|string|max:30',
                 'nombre_cliente' => 'required|string|max:255',
                 'referencias' => 'nullable|array',
                 'precio_final' => 'required|numeric|min:0',

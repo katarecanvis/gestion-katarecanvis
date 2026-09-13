@@ -622,7 +622,7 @@ function sendFormConfirmarPedido(){
                                                 <div class="mb-4">
                                                     <label for="telefono_cliente"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Teléfono Cliente:</label>
-                                                    <input type="text" id="telefono_cliente" v-model="formEditarPedido.telefono_cliente"
+                                                    <input type="text" id="telefono_cliente" maxlength="30" v-model="formEditarPedido.telefono_cliente"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="erroresEditarPedido.telefono_cliente" class="text-red-500 text-xs italic">{{erroresEditarPedido.telefono_cliente }}</div>
                                                 </div>
@@ -808,7 +808,7 @@ function sendFormConfirmarPedido(){
                                                 <div class="mb-4">
                                                     <label for="telefono_cliente"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Teléfono Cliente:</label>
-                                                    <input type="text" id="telefono_cliente" v-model="formCreatePedido.telefono_cliente"
+                                                    <input type="text" id="telefono_cliente" maxlength="30" v-model="formCreatePedido.telefono_cliente"
                                                         class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
                                                     <div v-if="errores.telefono_cliente" class="text-red-500 text-xs italic">{{errores.telefono_cliente }}</div>
                                                 </div>
