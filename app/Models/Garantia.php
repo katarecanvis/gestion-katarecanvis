@@ -19,6 +19,7 @@ class Garantia extends Model
         'estado_garantia',
         'created_at',
         'referencia',
+        'tienda',
         'usuario_registra',
     ];
 
