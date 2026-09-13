@@ -25,3 +25,5 @@ yarn-error.log
 .well-know/
 .htaccess
 .user.ini
+
+public/.well-known/
