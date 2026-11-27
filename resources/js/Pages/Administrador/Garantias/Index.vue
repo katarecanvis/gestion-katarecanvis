@@ -1,4 +1,6 @@
 <script setup>
+import GarantiaFiltros from '@/Pages/Garantias/GarantiaFiltros.vue';
+import { usarFiltrosGarantias } from '@/Pages/Garantias/filtrosGarantias';
 import { ref, computed, reactive } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -34,7 +36,7 @@ const selectedItems = ref([]);
 const errores = ref('');
 const erroresEditar = ref('');
 
-const searchQuery = ref('')
+const { filtroTienda, filtroEstado, searchQuery, opcionesFiltro, limpiarFiltros } = usarFiltrosGarantias();
 const EstadomodalCrearGarantia = ref(false)
 const EstadomodalEditarGarantia = ref(false)
 
@@ -498,25 +500,25 @@ async function sendFormSubirDocumentos() {
 
                     <hr>
 
-                    <div class="flex justify-between mb-4 py-4">
+                    <div class="pt-3">
                         <button
                             class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-4 rounded inline-flex items-center"
                             @click="modalCrearGarantia">
                             <span>Crear garantia</span>
                         </button>
-
-                        <input type="text" v-model="searchQuery"
-                            placeholder="Buscar garantia...  "
-                            class="w-[60%] mb-1 border-gray-300 rounded-md shadow-sm focus:border-orange-500 focus:ring-orange-500">
                     </div>
+
+                    <GarantiaFiltros v-model:tienda="filtroTienda" v-model:estado="filtroEstado"
+                        v-model:busqueda="searchQuery" @limpiar="limpiarFiltros" />
 
                     <div class="pb-10">
                         
                        
                         <EasyDataTable 
-                            class="space-y-4 my-11"
+                            class="space-y-4"
                             :headers="tableHeaders" 
                             :items="garantiaData"
+                            :filter-options="opcionesFiltro"
                             :search-field="['telefono','nombre','matricula','usuario_registra','referencia','tienda']" 
                             :search-value="searchQuery"
                             :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 

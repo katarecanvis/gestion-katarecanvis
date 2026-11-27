@@ -88,6 +88,8 @@ Route::middleware(['auth'])
     Route::get('/pedidos', [PedidoController::class, 'Index'])->name('pedidos.index');
     Route::post('/crearPedido',[PedidoController::class, 'store' ])->name('pedido.store');
     Route::post('/editarPedido/{id}',[PedidoController::class, 'update' ])->name('pedido.update');
+    Route::post('/pedidos/{pedido}/referencias/{linea}/recepcion', [PedidoController::class, 'registrarRecepcion'])
+        ->whereNumber('pedido')->whereUuid('linea')->name('pedido.recepcion');
     Route::post('/eliminarPedido/{id}',[PedidoController::class, 'destroy' ])->name('pedido.delete');
     Route::put('/updateConfirmacion/{id}',[PedidoController::class, 'updateConfirmacion' ])->name('pedido.upadate.confirmacion');
     
@@ -123,6 +125,8 @@ Route::middleware(['auth'])
 
     //abonos
     Route::get('/abonos', [AbonoController::class, 'index'])->name('abonos.index');
+    Route::get('/abonos/{abono}/albaran', [AbonoController::class, 'albaran'])->name('abono.albaran');
+    Route::post('/abonos/{abono}/albaran', [AbonoController::class, 'updateAlbaran'])->name('abono.albaran.update');
     Route::post('/abonos/store',[AbonoController::class, 'store' ])->name('abono.store');
     Route::post('/abonos/update/{id}',[AbonoController::class, 'update' ])->name('abono.update');
     Route::post('/abonos/updateEstado/{id}',[AbonoController::class, 'updateEstado' ])->name('abono.update.estado');
@@ -183,6 +187,8 @@ Route::middleware(['auth', 'admin'])
     Route::get('/pedidos', [PedidoController::class, 'Index'])->name('pedidos.index');
     Route::post('/crearPedido',[PedidoController::class, 'store' ])->name('pedido.store');
     Route::post('/editarPedido/{id}',[PedidoController::class, 'update' ])->name('pedido.update');
+    Route::post('/pedidos/{pedido}/referencias/{linea}/recepcion', [PedidoController::class, 'registrarRecepcion'])
+        ->whereNumber('pedido')->whereUuid('linea')->name('pedido.recepcion');
     Route::post('/eliminarPedido/{id}',[PedidoController::class, 'destroy' ])->name('pedido.delete');
     Route::put('/updateConfirmacion/{id}',[PedidoController::class, 'updateConfirmacion' ])->name('pedido.upadate.confirmacion');
     
@@ -192,6 +198,7 @@ Route::middleware(['auth', 'admin'])
 
     Route::get('/pedidos/confirmados', [PedidoController::class, 'indexConfirmados'])->name('pedidos.confirmados.index');
     Route::get('/pedidos/confirmados/almacen',[PedidoController::class, 'IndexAlmacen' ])->name('pedidos.confirmados.index.almacen');
+    Route::put('/pedidos/{id}/reabrir', [PedidoController::class, 'reabrir'])->whereNumber('id')->name('pedido.reabrir');
     Route::post('/pedidos/confirmados/rangeSearch', [PedidoController::class, 'ConfirmadosRangeSearchPost'])->name('pedidos.confirmados.rangeSearch.post');
     Route::get('/pedidos/confirmados/rangeSearchResult', [PedidoController::class, 'ConfirmadosRangeSearchResult'])->name('pedidos.confirmados.rangeSearch.result');
 
@@ -210,6 +217,8 @@ Route::middleware(['auth', 'admin'])
 
     //abonos
     Route::get('/abonos', [AbonoController::class, 'index'])->name('abonos.index');
+    Route::get('/abonos/{abono}/albaran', [AbonoController::class, 'albaran'])->name('abono.albaran');
+    Route::post('/abonos/{abono}/albaran', [AbonoController::class, 'updateAlbaran'])->name('abono.albaran.update');
     Route::post('/abonos/store',[AbonoController::class, 'store' ])->name('abono.store');
     Route::post('/abonos/update/{id}',[AbonoController::class, 'update' ])->name('abono.update');
     Route::post('/abonos/updateEstado/{id}',[AbonoController::class, 'updateEstado' ])->name('abono.update.estado');

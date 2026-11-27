@@ -1,4 +1,11 @@
 <script setup>
+import PedidoNavegacion from '@/Pages/Pedidos/PedidoNavegacion.vue';
+import PedidoConfirmacion from '@/Pages/Pedidos/PedidoConfirmacion.vue';
+import PedidoRecepcionModal from '@/Pages/Pedidos/PedidoRecepcionModal.vue';
+import PedidoRecepcionProgreso from '@/Pages/Pedidos/PedidoRecepcionProgreso.vue';
+import PedidoRecepcionFiltros from '@/Pages/Pedidos/PedidoRecepcionFiltros.vue';
+import SelectorTiendaPedido from '@/Pages/Pedidos/SelectorTiendaPedido.vue';
+import { usarListadoRecepcion } from '@/Pages/Pedidos/recepcion';
 import { ref, computed, reactive, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -33,7 +40,6 @@ const erroresBuscarRango = ref('');
 
 const searchQuery = ref('')
 const modalCrearPedido = ref(false)
-const EstadomodalShowReferencias = ref(false)
 const EstadoModalEliminarPedido = ref(false)
 const EstadoshowModalEditar  = ref(false)
 const EstadoModalConfirmarPedido  = ref(false)
@@ -41,13 +47,7 @@ const EstadoModalConfirmarPedido  = ref(false)
 // const EstadoshowModalProductos = ref(false)
 // Datos de ejemplo para vales de crédito
 const pedidosData = computed(() => page.props?.pedidosData ?? []);
-const pedidosFiltrados = computed(() => {
-  return pedidosData.value.map(pedido => ({
-    ...pedido,
-    referencias_search: pedido.referencias?.map(r => r.nombre).join(' ') ?? '',
-    usuario_registra: pedido.user ? pedido.user.name : 'N/A'
-  }));
-});
+const { filtroTienda, filtroRecepcion, pedidoSeleccionado, pedidoEnRecepcion, pedidosFiltrados } = usarListadoRecepcion(pedidosData);
 
 // Configuración de la tabla
 const tableHeaders = [
@@ -58,8 +58,9 @@ const tableHeaders = [
     { text: 'Precio Producto', value: 'precio_final', sortable: true },
     { text: 'Paga Señal', value: 'paga_senial', sortable: true },
     { text: 'Fecha registro', value: 'created_at', sortable: true },
+    { text: 'Tienda', value: 'tienda_visible', sortable: true },
     { text: 'Registrado por', value: 'usuario_registra', sortable: true },
-    { text: 'Referencias', value: 'referencias', sortable: true },
+    { text: 'Referencias', value: 'referencias', sortable: false },
     { text: 'Confirmado', value: 'confirmado', sortable: true },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];
@@ -79,8 +80,10 @@ function eurosToCents(value) {
 
 //<------EDITAR PEDIDO VALUES----->
 const formEditarPedido = reactive({
+    tiendaAsignada: false,
     id: '',
     proveedor: '' ,
+    tienda: '',
     telefono_cliente: '' ,
     nombre_cliente: '' ,
     referencias: [] ,
@@ -88,18 +91,27 @@ const formEditarPedido = reactive({
     paga_senial: '' ,
 })
 
+let referenciasEconomicasOriginales = '';
+let precioFinalOriginal = '';
+let senialOriginal = '';
+
 function  showModalEditar(item) {
     EstadoshowModalEditar.value = true;
     formEditarPedido.id = item.id
+    formEditarPedido.tienda = item.tienda ?? '';
+    formEditarPedido.tiendaAsignada = Boolean(item.tienda);
     formEditarPedido.proveedor = item.proveedor
     formEditarPedido.telefono_cliente = item.telefono_cliente
     formEditarPedido.nombre_cliente = item.nombre_cliente
-    formEditarPedido.referencias = item.referencias.map(ref => ({
+    formEditarPedido.referencias = (item.referencias ?? []).map(ref => ({
         ...ref,
         precio: centsToEuros(ref.precio) // Convertir precios a euros al cargar
     }))
     formEditarPedido.precio_final =  centsToEuros(item.precio_final)
     formEditarPedido.paga_senial = centsToEuros(item.paga_senial)
+    precioFinalOriginal = formEditarPedido.precio_final;
+    senialOriginal = formEditarPedido.paga_senial;
+    referenciasEconomicasOriginales = JSON.stringify(formEditarPedido.referencias.map(({ cantidad, precio }) => [Number(cantidad), Number(precio)]));
     formEditarPedido.confirmado = item.confirmado
 
     calcularPrecioFinalEditar();
@@ -122,10 +134,10 @@ function sendFormEditarPedido(){
     const payload = {
         ...formEditarPedido,
         precio_final: eurosToCents(formEditarPedido.precio_final),
-        paga_senial: eurosToCents(formEditarPedido.paga_senial),
-        referencias: formEditarPedido.referencias.map(ref => ({
-            ...ref,
-            precio: eurosToCents(ref.precio) // Convertir precios a centavos antes de enviar
+        paga_senial: formEditarPedido.paga_senial === senialOriginal ? undefined : eurosToCents(formEditarPedido.paga_senial),
+        referencias: formEditarPedido.referencias.map(({ linea_id, nombre, descripcion, cantidad, precio }) => ({
+            linea_id, nombre, descripcion, cantidad,
+            precio: eurosToCents(precio) // Convertir precios a centavos antes de enviar
         }))
     };
 
@@ -162,6 +174,12 @@ function sendFormEditarPedido(){
 }
 
 function calcularPrecioFinalEditar(){
+    const importes = formEditarPedido.referencias.map(({ cantidad, precio }) => [Number(cantidad), Number(precio)]);
+    if (JSON.stringify(importes) === referenciasEconomicasOriginales) {
+        formEditarPedido.precio_final = precioFinalOriginal;
+        return;
+    }
+
     let totalPrecioFinal = 0;
     formEditarPedido.referencias.forEach(referencia => {
         const precio = parseFloat(referencia.precio || 0);
@@ -184,28 +202,6 @@ watch(
 //<------END EDITAR VALE VALUES----->
 
     
-//<------MOSTRAR PRODUCTS  VALUES----->
-//variables editar deuda
-const formVerReferencias = reactive({
-    proveedor: '' ,
-    telefono_cliente: '' ,
-    nombre_cliente: '' ,
-    referencias: [] ,
-    precio_final: '' ,
-    paga_senial: '' ,
-})
-
-function modalShowReferencias(item){
-    EstadomodalShowReferencias.value = true;
-    formVerReferencias.id = item.id;
-    formVerReferencias.proveedor = item.proveedor;
-    formVerReferencias.telefono_cliente = item.telefono_cliente;
-    formVerReferencias.nombre_cliente = item.nombre_cliente;
-    formVerReferencias.referencias = item.referencias;
-    formVerReferencias.precio_final = item.precio_final;
-    formVerReferencias.paga_senial = item.paga_senial;
-}
-//<------END MOSTRAR PRODUCTS VALUES ----->
 
     
 //<------ ELIMINAR PRODUCTS  VALUES----->
@@ -216,6 +212,15 @@ const formEliminarPedido = reactive({
 })
 
 function modalShowEliminar(item){
+    if (!item.puede_eliminar) {
+        Swal.fire({
+            icon: 'info',
+            title: 'No se puede eliminar el pedido',
+            text: 'El pedido tiene recepciones o confirmaciones.',
+        });
+        return;
+    }
+
     EstadoModalEliminarPedido.value = true;
     formEliminarPedido.id = item.id;
     formEliminarPedido.nombre_cliente = item.nombre_cliente;
@@ -245,8 +250,12 @@ function sendFormEliminarPedido(){
             mensajeError.value = '';
         },
         onError: (err) => {
-            errores.value = err; 
-            mensajeExito.value = ''; 
+            EstadoModalEliminarPedido.value = false;
+            Swal.fire({
+                icon: 'error',
+                title: 'No se pudo eliminar el pedido',
+                text: err.eliminar ?? 'Vuelve a intentarlo.',
+            });
         },
         onFinish: () => {
         }
@@ -262,9 +271,10 @@ function sendFormEliminarPedido(){
 })
 
 function ModalConfirmarPedido(item){
+    if (Number(item.confirmado) === 2 || (!Number(item.confirmado) && item.recepcion.estado !== 'completa')) return;
     EstadoModalConfirmarPedido.value = true;
     formCambiarEstado.id = item.id;
-    formCambiarEstado.estado = item.confirmado;
+    formCambiarEstado.estado = Number(item.confirmado) + 1;
     formCambiarEstado.nombre_cliente = item.nombre_cliente;
 }
 
@@ -386,7 +396,7 @@ function buscarPorRango(){
                         </a>
                     </div>
 
-                    <hr>
+                    <PedidoNavegacion prefijo="admin" activa="" />
 
                    
 
@@ -411,22 +421,16 @@ function buscarPorRango(){
                         </button>
                     </form>
 
-                    <div class="flex justify-end pt-8 pb-4">
-                        <input type="text" v-model="searchQuery"
-                            placeholder="Buscar pedido...  "
-                            class="w-[60%] mb-1 border-gray-300 rounded-md shadow-sm focus:border-orange-500 focus:ring-orange-500">
-                    </div>
-                    
-
                     <div class="pb-10">
                         <!-- show-index -->
+                        <PedidoRecepcionFiltros v-model:tienda="filtroTienda" v-model:estado="filtroRecepcion" v-model:busqueda="searchQuery" />
                         <template v-if="pedidosFiltrados.length > 0">
 
                             <EasyDataTable 
                                 class="space-y-2"
                                 :headers="tableHeaders" 
                                 :items="pedidosFiltrados"
-                                :search-field="['proveedor','nombre_cliente','telefono_cliente','referencias_search','usuario_registra']"
+                                :search-field="['proveedor','nombre_cliente','telefono_cliente','referencias_search','usuario_registra','tienda_visible']"
                                 :search-value="searchQuery"
                                 :rows-per-page="10" :rows-items="[10, 20, 50, 100]" 
                                 :loading="false"
@@ -446,38 +450,15 @@ function buscarPorRango(){
                                 </template>
                             
                                 <template #item-confirmado="item">
-                                    <td class="w-32">
-                                        
-                                        <button v-if="item.confirmado" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded w-full"
-                                            @click="ModalConfirmarPedido(item)"
-                                        >
-                                            <svg class="h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                        </button>
-                                        <button v-else class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded w-full"
-                                            @click="ModalConfirmarPedido(item)"
-                                        >
-                                            <svg class="h-5 w-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                        </button>
-
-                                    </td>
+                                    <PedidoConfirmacion :confirmado="Number(item.confirmado)"
+                                        :recepcion-completa="item.recepcion.estado === 'completa'" @confirmar="ModalConfirmarPedido(item)" />
                                 </template>
 
                                 <template #item-referencias="item">
-                                    <td class="w-32">
-                                        
-                                        <button v-if="item.referencias && item.referencias.length > 0"
-                                            class="bg-cyan-300 hover:bg-cyan-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
-                                            @click="modalShowReferencias(item)">
-                                            Ver
-                                        </button>
-                                        <button v-else
-                                            class="bg-cyan-300 hover:bg-cyan-600 text-gray-800 font-bold py-2 px-4 rounded w-full"
-                                            @click="showModalEditar(item)"
-                                        >
-                                            Añadir
-                                        </button>
-
-                                    </td>
+                                    <PedidoRecepcionProgreso v-if="item.recepcion.lineas.length || item.confirmado" :recepcion="item.recepcion"
+                                        @abrir="pedidoSeleccionado = item.id" />
+                                    <button v-else type="button" class="rounded bg-cyan-100 px-3 py-2 text-sm font-semibold text-cyan-900 hover:bg-cyan-200"
+                                        @click="showModalEditar(item)">Añadir</button>
                                 </template>
 
                                 <template #item-actions="item" class="py-8 ">
@@ -571,6 +552,11 @@ function buscarPorRango(){
                                                     </select>
                                                     <div v-if="erroresEditarPedido.proveedor" class="text-red-500 text-xs italic">{{ erroresEditarPedido.proveedor }}</div>
                                                 </div>
+                                                <label class="block text-sm font-bold text-gray-700">
+                                                    <span class="mb-2 block">Tienda</span>
+                                                    <SelectorTiendaPedido v-model="formEditarPedido.tienda" :obligatorio="formEditarPedido.tiendaAsignada" />
+                                                    <span v-if="erroresEditarPedido.tienda" class="text-xs text-red-600">{{ erroresEditarPedido.tienda }}</span>
+                                                </label>
                                                 <div class="mb-4">
                                                     <label for="telefono_cliente"
                                                         class="block text-gray-700 text-sm font-bold mb-2">Teléfono Cliente:</label>
@@ -600,26 +586,27 @@ function buscarPorRango(){
                                                     <div v-if="erroresEditarPedido.paga_senial" class="text-red-500 text-xs italic">{{erroresEditarPedido.paga_senial }}</div>
                                                 </div>
                                             </div>
-                                            <div v-if="erroresEditarPedido.ref_vacias" class="text-red-500 text-md">{{erroresEditarPedido.ref_vacias }}</div>
+                                            <div v-if="erroresEditarPedido.referencias" class="text-red-500 text-md">{{erroresEditarPedido.referencias }}</div>
 
                                             <!-- Productos dinámicos -->
                                             <div class="mt-6">
                                                 <div class="flex items-center justify-between mb-2">
                                                     <label class="block text-gray-700 text-sm font-bold">Referencias</label>
-                                                    <button type="button" @click="addReferenciaEditar" class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded">
+                                                    <button type="button" v-if="!formEditarPedido.confirmado" @click="addReferenciaEditar" class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded">
                                                         Añadir Referencia
                                                     </button>
                                                 </div>
 
                                                 <div class="space-y-2">
-                                                    <div v-for="(p, index) in formEditarPedido.referencias" :key="index" class="grid grid-cols-1 md:grid-cols-[10%_30%_30%_25%] gap-2 items-end">
+                                                    <div v-for="(p, index) in formEditarPedido.referencias" :key="p.linea_id ?? index" class="grid grid-cols-1 md:grid-cols-[10%_30%_30%_25%] gap-2 items-end">
                                                         <div>
                                                             <label class="block text-xs text-gray-600">Cantidad</label>
-                                                            <input type="number" min="1" v-model.number="p.cantidad" @input="calcularPrecioFinalEditar" class="w-full border rounded px-2 py-1 text-sm" />
+                                                            <input type="number" :min="Math.max(1, p.cantidad_recibida ?? 0)" :readonly="Boolean(formEditarPedido.confirmado)" v-model.number="p.cantidad" @input="calcularPrecioFinalEditar" class="w-full border rounded px-2 py-1 text-sm" />
+                                                            <p class="text-xs text-red-600">{{ erroresEditarPedido["referencias." + index + ".cantidad"] || erroresEditarPedido["referencias." + index] }}</p>
                                                         </div>
                                                         <div class="md:col-span-1">
                                                             <label class="block text-xs text-gray-600">Referencia</label>
-                                                            <input type="text" v-model="p.nombre" class="w-full border rounded px-2 py-1 text-sm" />
+                                                            <input type="text" :readonly="Boolean(formEditarPedido.confirmado || p.historial_recepcion?.length)" v-model="p.nombre" class="w-full border rounded px-2 py-1 text-sm" />
                                                         </div>
                                                         <div class="md:col-span-1">
                                                             <label class="block text-xs text-gray-600">Descripción</label>
@@ -634,7 +621,7 @@ function buscarPorRango(){
                                                         </div>
                                                         
                                                         <div class="md:col-span-4 flex justify-end gap-2">
-                                                            <button type="button" @click="removeProductoEditar(index)" class="text-red-600 text-xs font-semibold px-3 py-1 border rounded hover:bg-red-50">Quitar</button>
+                                                            <button type="button" v-if="!formEditarPedido.confirmado && !p.cantidad_recibida && !p.historial_recepcion?.length" @click="removeProductoEditar(index)" class="text-red-600 text-xs font-semibold px-3 py-1 border rounded hover:bg-red-50">Quitar</button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -661,62 +648,8 @@ function buscarPorRango(){
                     </div>
                 </div>
 
-                <!-- modal only referencias -->
-                <div v-if="EstadomodalShowReferencias" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title"
-                    role="dialog" aria-modal="true">
-                    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-                        </div>
-                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen"
-                            aria-hidden="true">&#8203;</span>
-                        <div
-                            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
-                            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                                <div class="">
-                                    <div>
-                                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                                            Referencias del pedido de  {{ formVerReferencias.nombre_cliente }}
-                                        </h3>
-                                        <p class="mt-2 text-sm text-gray-500">
-                                           Lista detallada de las referencias del pedido
-                                        </p>
-                                    </div>
-                                    <div class="mt-4">
-                                        <ul role="list" class="divide-y divide-gray-200">
-                                            <li v-for="(referencia, index) in formVerReferencias.referencias" :key="index" class="py-3 sm:py-4">
-                                                <div class="flex items-center space-x-4">
-                                                    <div class="flex-1 min-w-0">
-                                                        <p class="text-xl font-medium text-gray-900 truncate">
-                                                            {{ referencia.nombre }}
-                                                        </p>
-                                                        <div class="grid md:grid-cols-[85%_20%] grid-cols-1">
-                                                            <p class="text-sm text-cyan-600 w-[80%]">
-                                                                descripcion: {{ referencia.descripcion }}
-                                                            </p>
-                                                            <p class="text-sm text-gray-600 truncate">
-                                                            cantidad: {{ referencia.cantidad }} 
-                                                            </p>
-                                                        </div>
-                                                        
-                                                    </div>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                                <button type="button"
-                                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                    @click="EstadomodalShowReferencias = false">
-                                    Cerrar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-              
-              
+                <PedidoRecepcionModal v-if="pedidoEnRecepcion" :pedido="pedidoEnRecepcion" prefijo="admin"
+                    @cerrar="pedidoSeleccionado = null" />
 
                 <!-- modal eliminar pedido -->
                 <div v-if="EstadoModalEliminarPedido" class="fixed z-50 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">

@@ -1,5 +1,8 @@
 <script setup>
 import { ref, computed, reactive } from 'vue';
+import CamposAlbaran from '@/Pages/Abonos/CamposAlbaran.vue';
+import AlbaranListado from '@/Pages/Abonos/AlbaranListado.vue';
+import SelectorTiendaPedido from '@/Pages/Pedidos/SelectorTiendaPedido.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 // donde uses la notificación
@@ -21,13 +24,18 @@ const mensajeExito =  computed(() => page.props.flash?.success);
 const mensajeError =  computed(() => page.props.flash?.error);
 const mensajeExitoToast =  computed(() => page.props.flash?.successToast);
 
+const tiendas = computed(() => page.props.tiendas);
 const proveedores =  computed(() => page.props.proveedores);
 
-const errores = ref('');
-const erroresEditarAbono = ref('');
+const errores = ref({});
+const erroresEditarAbono = ref({});
 const erroresEditarEstadoAbono = ref('');
 
 const searchQuery = ref('')
+const filtroTienda = ref('');
+const opcionesFiltro = computed(() => filtroTienda.value
+    ? [{ field: 'tienda_visible', comparison: '=', criteria: filtroTienda.value }]
+    : []);
 const modalCrearAbono = ref(false)
 const EstadoshowModalEditar = ref(false)
 const EstadoshowModalEliminar = ref(false)
@@ -38,6 +46,7 @@ const garantiaDataUnfiltered = computed(() => page.props?.abonosData ?? []);
 const abonosData = computed(() => {
   return garantiaDataUnfiltered.value.map(abono => ({
     ...abono,
+    tienda_visible: abono.tienda ?? 'Sin asignar',
     usuario_registra: abono.user ? abono.user.name : 'N/A' // Ajusta 'name' al atributo correcto del modelo User
   }));
 });
@@ -51,8 +60,19 @@ const tableHeaders = [
     { text: 'Estado', value: 'estado', sortable: true },
     { text: 'Valor del casco', value: 'valor_casco', sortable: true },
     { text: 'Usuario registra', value: 'usuario_registra', sortable: true },
+    { text: 'Tienda', value: 'tienda_visible', sortable: true },
+    { text: 'Fecha de registro', value: 'created_at', sortable: true },
+    { text: 'Albarán', value: 'albaran' },
     { text: 'Acciones', value: 'actions', sortable: false }
 ];
+
+const formatoFechaRegistro = new Intl.DateTimeFormat('es-ES', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+});
+
+function rutaAlbaran(id) {
+    return route('app.abono.albaran', { abono: id });
+}
 
 function eurosToCents(value) {
     if (value === null || value === undefined) return 0;
@@ -78,9 +98,17 @@ const formEditarAbono = reactive({
     cantidad: '' ,
     estado: '' ,
     valor_casco: '' ,
+    tienda: '',
+    foto_albaran: null,
 })
 
+const abonoEnEdicion = ref(null);
+
 function showModalEditar(item){
+    abonoEnEdicion.value = item;
+    erroresEditarAbono.value = {};
+    formEditarAbono.tienda = item.tienda ?? '';
+    formEditarAbono.foto_albaran = null;
     EstadoshowModalEditar.value = true;
     formEditarAbono.id = item.id;
     formEditarAbono.referencia = item.referencia     
@@ -97,6 +125,7 @@ function sendFormEditarAbono(){
     };
 
     router.post(route('app.abono.update',payload.id), payload, {
+        forceFormData: true,
         onSuccess: () => {
             EstadoshowModalEditar.value = false;
             Swal.fire({
@@ -109,6 +138,7 @@ function sendFormEditarAbono(){
                 timerProgressBar: true
             })
             Object.keys(formEditarAbono).forEach(key => formEditarAbono[key] = '');
+            formEditarAbono.foto_albaran = null;
             erroresEditarAbono.value = {}; // Limpiar erroresEditarAbono
             mensajeError.value = '';
         },
@@ -213,6 +243,8 @@ const formCreateAbono = reactive({
     cantidad: '' ,
     estado: 0 ,
     valor_casco: '' ,
+    tienda: '',
+    foto_albaran: null,
 })
 
 //crear
@@ -224,6 +256,7 @@ function sendFormCrearAbono(){
     };
 
     router.post(route('app.abono.store'), payload, {
+        forceFormData: true,
         onSuccess: () => {
             modalCrearAbono.value = false;
             Swal.fire({
@@ -237,6 +270,7 @@ function sendFormCrearAbono(){
             })
             Object.keys(formCreateAbono).forEach(key => formCreateAbono[key] = '');
             formCreateAbono.estado = 0 ;
+            formCreateAbono.foto_albaran = null;
             errores.value = {}; // Limpiar errores
             mensajeError.value = '';
         },
@@ -280,16 +314,24 @@ function sendFormCrearAbono(){
                         </a>
                     </div>
                     <hr>
-                    <div class="flex justify-between mb-4 py-4">
+                    <div class="mb-4 flex flex-col items-start gap-3 py-4 md:flex-row md:items-end md:justify-between">
                         <button
-                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-4 rounded inline-flex items-center"
+                            class="bg-green-200 hover:bg-green-400 text-gray-800 font-bold py-1 px-4 rounded inline-flex shrink-0 items-center"
                             @click="modalCrearAbono = true">
                             <span>Crear abono</span>
                         </button>
 
-                        <input type="text" v-model="searchQuery" 
-                            placeholder="Buscar abono...  "
-                            class="w-[60%] mb-1 border-gray-300 rounded-md shadow-sm focus:border-orange-500 focus:ring-orange-500">
+                        <div class="grid w-full grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:w-3/5 md:gap-3">
+                            <label class="space-y-1 text-sm font-medium text-gray-700">
+                                <span>Tienda</span>
+                                <SelectorTiendaPedido v-model="filtroTienda" filtro />
+                            </label>
+                            <label class="space-y-1 text-sm font-medium text-gray-700">
+                                <span>Buscar abono</span>
+                                <input v-model="searchQuery" type="search" placeholder="Buscar abono…"
+                                    class="w-full rounded border-gray-300 text-sm focus:border-orange-500 focus:ring-orange-500">
+                            </label>
+                        </div>
                     </div>
 
                     <div class="pb-10">
@@ -298,8 +340,9 @@ function sendFormCrearAbono(){
                             class="space-y-4"
                             :headers="tableHeaders" 
                             :items="abonosData"
-                            :search-field="['referencia','proveedor','cantidad','estado','valor_casco',]"
+                            :search-field="['referencia','proveedor','cantidad','estado','valor_casco','tienda_visible']"
                             :search-value="searchQuery"
+                            :filter-options="opcionesFiltro"
                             :rows-per-page="10" :rows-items="[5, 10, 20, 50]" 
                             :loading="false"
                             table-class-name="customize-table " 
@@ -310,8 +353,14 @@ function sendFormCrearAbono(){
                                 <span class="font-semibold text-green-600">{{ (item.valor_casco / 100).toFixed(2)}}€</span>
                             </template>
 
-                            <template #item-fecha_creacion="item">
-                                {{ new Date(item.fecha_creacion).toLocaleDateString('es-ES') }}
+                            <template #item-created_at="item">
+                                <span class="whitespace-nowrap">
+                                    {{ item.created_at ? formatoFechaRegistro.format(new Date(item.created_at)) : '—' }}
+                                </span>
+                            </template>
+
+                            <template #item-albaran="item">
+                                <AlbaranListado :key="item.id" :abono="item" prefijo-ruta="app" />
                             </template>
                             
                          
@@ -431,6 +480,14 @@ function sendFormCrearAbono(){
                                                     </select>
                                                     <div v-if="erroresEditarAbono.estado" class="text-red-500 text-xs italic">{{ erroresEditarAbono.estado }}</div>
                                                 </div>
+
+                                                <CamposAlbaran id="editar-abono" :tiendas="tiendas"
+                                                    v-model:tienda="formEditarAbono.tienda"
+                                                    v-model:archivo="formEditarAbono.foto_albaran"
+                                                    :tienda-obligatoria="Boolean(abonoEnEdicion.tienda)"
+                                                    :albaran="abonoEnEdicion.tiene_albaran ? rutaAlbaran(abonoEnEdicion.id) : ''"
+                                                    :albaran-es-imagen="abonoEnEdicion.albaran_es_imagen"
+                                                    :errores="erroresEditarAbono" />
                                             </div>
                                         </div>
                                     </div>
@@ -610,6 +667,12 @@ function sendFormCrearAbono(){
                                                     </select>
                                                     <div v-if="errores.estado" class="text-red-500 text-xs italic">{{ errores.estado }}</div>
                                                 </div>
+
+                                                <CamposAlbaran id="crear-abono" :tiendas="tiendas"
+                                                    v-model:tienda="formCreateAbono.tienda"
+                                                    v-model:archivo="formCreateAbono.foto_albaran"
+                                                    tienda-obligatoria
+                                                    :errores="errores" />
                                                 
                                             </div>
                                         </div>
@@ -623,7 +686,7 @@ function sendFormCrearAbono(){
                                     </button>
                                     <button type="button"
                                         class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
-                                        @click="modalCrearAbono = false">
+                                        @click="modalCrearAbono = false; formCreateAbono.foto_albaran = null; errores = {}">
                                         Cerrar
                                     </button>
                                 </div>

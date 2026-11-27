@@ -16,7 +16,11 @@ class Abono extends Model
         'estado',
         'valor_casco',
         'usuario_registra',
+        'foto_albaran',
+        'tienda',
     ];
+
+    protected $hidden = ['foto_albaran'];
 
     /**
      * Relación: Un usuario puede registrar muchos abonos.
