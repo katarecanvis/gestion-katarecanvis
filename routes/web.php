@@ -69,6 +69,7 @@ Route::middleware(['auth'])
 ->as('app.')
 ->group(function () {
     Route::get('/dashboard', fn () => Inertia::render('Dashboard'))->name('dashboard');
+    Route::get('/almacen', fn () => Inertia::render('Almacen/Index'))->name('almacen.index');
     //proveedores 
     Route::get('/proveedores', fn () => Inertia::render('Proveedores/Index',['proveedores' => GestorPasswords::all()]))->name('proveedoresList');
     //vales
