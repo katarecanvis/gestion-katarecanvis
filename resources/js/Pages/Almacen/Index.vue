@@ -1,5 +1,9 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import AlmacenGuideText from './AlmacenGuideText.vue';
+import { arabicGuide } from './arabicGuide';
+import { romanianGuide } from './romanianGuide';
+import UbicarStock from './UbicarStock.vue';
 import { Head } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
@@ -43,7 +47,38 @@ const procedures = [
             'Introduce la cantidad retirada y pulsa Enter. Repite con las demás referencias pendientes.',
         ],
     },
+    {
+        id: 'ubicar-stock',
+        system: 'SKRIT SGA',
+        title: 'Ubicar y reubicar stock',
+        path: 'Almacén',
+        steps: [],
+    },
 ];
+
+const translations = { ar: arabicGuide, 'ro-RO': romanianGuide };
+const languageKey = 'almacen-guide-language';
+
+function savedLanguage() {
+    try {
+        const saved = localStorage.getItem(languageKey);
+        return Object.hasOwn(translations, saved) ? saved : 'es';
+    } catch {
+        return 'es';
+    }
+}
+
+const language = ref(savedLanguage());
+const translation = computed(() => translations[language.value] ?? null);
+const direction = computed(() => language.value === 'ar' ? 'rtl' : 'ltr');
+
+watch(language, (value) => {
+    try {
+        localStorage.setItem(languageKey, value);
+    } catch {
+        // The selector still works when browser storage is unavailable.
+    }
+});
 
 const selectedProcedure = ref(procedures[0].id);
 const screenshotDialog = ref(null);
@@ -94,28 +129,45 @@ const locationCases = [
 </script>
 
 <template>
-    <Head title="Almacén" />
+    <Head :title="translation ? translation.warehouse : 'Almacén'" />
 
     <AuthenticatedLayout>
         <template #header>
-            <h1 class="text-xl font-semibold text-gray-800">Almacén</h1>
+            <h1 :lang="language" :dir="direction" class="text-xl font-semibold text-gray-800">
+                {{ translation ? translation.warehouse : 'Almacén' }}
+            </h1>
         </template>
 
-        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <p class="mb-3 text-sm font-medium text-gray-600">Procedimientos de almacén</p>
-            <nav aria-label="Procedimientos de almacén" class="grid gap-3 md:grid-cols-3">
+        <div :lang="language" :dir="direction" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <h2 id="warehouse-procedures" class="text-sm font-medium text-gray-600">{{ translation ? translation.procedures : 'Procedimientos de almacén' }}</h2>
+                    <p class="text-sm text-gray-600">{{ translation ? translation.followOrder : 'Sigue los pasos por orden.' }}</p>
+                </div>
+                <select
+                    v-model="language"
+                    :aria-label="translation ? translation.language : 'Idioma de la guía'"
+                    dir="ltr"
+                    class="rounded-md border-gray-300 py-1 text-sm focus:border-orange-600 focus:ring-orange-600"
+                >
+                    <option value="es" lang="es" dir="ltr">Español</option>
+                    <option value="ar" lang="ar" dir="rtl">العربية</option>
+                    <option value="ro-RO" lang="ro-RO" dir="ltr">Română (România)</option>
+                </select>
+            </div>
+            <nav aria-labelledby="warehouse-procedures" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <button
-                    v-for="procedure in procedures"
+                    v-for="(procedure, index) in procedures"
                     :key="procedure.id"
                     type="button"
                     :aria-pressed="selectedProcedure === procedure.id"
                     :aria-controls="procedure.id"
                     :class="selectedProcedure === procedure.id ? 'border-orange-500 bg-orange-50' : 'border-gray-200 bg-white hover:border-orange-300'"
-                    class="rounded-lg border p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-700"
+                    class="rounded-lg border p-4 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-700"
                     @click="selectedProcedure = procedure.id"
                 >
-                    <span class="block text-xs font-semibold text-orange-800">{{ procedure.system }}</span>
-                    <span class="mt-1 block font-semibold text-gray-900">{{ procedure.title }}</span>
+                    <span class="block text-xs font-semibold text-orange-800"><bdi dir="ltr" lang="es">{{ procedure.system }}</bdi></span>
+                    <span class="mt-1 block font-semibold text-gray-900"><bdi dir="ltr">{{ index + 1 }}.</bdi> {{ translation ? translation.procedure[procedure.id].title : procedure.title }}</span>
                 </button>
             </nav>
 
@@ -127,11 +179,14 @@ const locationCases = [
                 :aria-labelledby="procedure.id + '-title'"
                 class="mt-5 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
             >
-                <h2 :id="procedure.id + '-title'" class="text-xl font-semibold text-gray-900">{{ procedure.title }}</h2>
-                <p class="mt-2 text-sm font-medium text-gray-600"><template v-for="(part, index) in procedure.path.split(keyTerms)" :key="index"><strong v-if="index % 2" class="text-red-700">{{ part }}</strong><template v-else>{{ part }}</template></template></p>
-                <ol class="mt-5 list-decimal space-y-4 pl-6 text-gray-800 marker:font-semibold marker:text-orange-800">
-                    <li v-for="(step, index) in procedure.steps" :key="step" class="pl-1">
-                        <p>
+                <h2 :id="procedure.id + '-title'" class="text-xl font-semibold text-gray-900">{{ translation ? translation.procedure[procedure.id].title : procedure.title }}</h2>
+                <p v-if="translation" class="mt-2 text-sm font-medium text-gray-600"><AlmacenGuideText :text="'[' + procedure.path + ']'" :highlight="false" /></p>
+                <p v-else class="mt-2 text-sm font-medium text-gray-600"><template v-for="(part, index) in procedure.path.split(keyTerms)" :key="index"><strong v-if="index % 2" class="text-red-700">{{ part }}</strong><template v-else>{{ part }}</template></template></p>
+                <UbicarStock v-if="procedure.id === 'ubicar-stock'" :translation="translation" @show-screenshot="openScreenshot" />
+                <ol v-else class="mt-5 list-decimal space-y-4 ps-6 text-gray-800 marker:font-semibold marker:text-orange-800">
+                    <li v-for="(step, index) in procedure.steps" :key="step" class="ps-1">
+                        <p v-if="translation"><AlmacenGuideText :text="translation.procedure[procedure.id].steps[index]" /></p>
+                        <p v-else>
                             <template v-for="(part, partIndex) in step.split(keyTerms)" :key="partIndex">
                                 <strong v-if="partIndex % 2" class="text-red-700">{{ part }}</strong>
                                 <template v-else>{{ part }}</template>
@@ -143,9 +198,9 @@ const locationCases = [
                         >
                             <template v-for="shot in screenshots[procedure.id]" :key="shot.label">
                                 <figure v-if="shot.step === index + 1" class="w-full max-w-sm rounded-lg border border-gray-200 bg-gray-50 p-3">
-                                    <button type="button" class="block w-full text-left" @click="openScreenshot(shot)">
+                                    <button type="button" class="block w-full text-start" @click="openScreenshot(translation ? { ...shot, label: translation.photoLabels[shot.label] } : shot)">
                                         <img :src="shot.url" alt="" class="max-h-44 max-w-full rounded object-contain" loading="lazy">
-                                        <span class="mt-2 block text-sm font-medium text-orange-800 underline">{{ shot.label }} · Ampliar</span>
+                                        <span class="mt-2 block text-sm font-medium text-orange-800 underline"><template v-if="translation"><AlmacenGuideText :text="translation.photoLabels[shot.label]" :highlight="false" /> · {{ translation.enlarge }}</template><template v-else>{{ shot.label }} · Ampliar</template></span>
                                     </button>
                                 </figure>
                             </template>
@@ -154,24 +209,27 @@ const locationCases = [
                 </ol>
 
                 <template v-if="procedure.id === 'validar-salidas'">
-                    <table class="mt-5 w-full table-fixed break-words text-left text-sm">
+                    <table class="mt-5 w-full table-fixed break-words text-start text-sm">
                         <thead class="bg-gray-50 text-gray-900">
                             <tr>
-                                <th scope="col" class="w-2/5 p-3">Situación</th>
-                                <th scope="col" class="p-3">Qué hacer</th>
+                                <th scope="col" class="w-2/5 p-3">{{ translation ? translation.situation : 'Situación' }}</th>
+                                <th scope="col" class="p-3">{{ translation ? translation.instruction : 'Qué hacer' }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
-                            <tr v-for="locationCase in locationCases" :key="locationCase.situation">
-                                <th scope="row" class="p-3 align-top font-medium">{{ locationCase.situation }}</th>
-                                <td class="p-3"><template v-for="(part, index) in locationCase.instruction.split(keyTerms)" :key="index"><strong v-if="index % 2" class="text-red-700">{{ part }}</strong><template v-else>{{ part }}</template></template></td>
+                            <tr v-for="locationCase in translation ? translation.locationCases : locationCases" :key="locationCase.situation">
+                                <th scope="row" class="p-3 align-top font-medium"><AlmacenGuideText v-if="translation" :text="locationCase.situation" :highlight="false" /><template v-else>{{ locationCase.situation }}</template></th>
+                                <td class="p-3"><AlmacenGuideText v-if="translation" :text="locationCase.instruction" /><template v-else><template v-for="(part, index) in locationCase.instruction.split(keyTerms)" :key="index"><strong v-if="index % 2" class="text-red-700">{{ part }}</strong><template v-else>{{ part }}</template></template></template></td>
                             </tr>
                         </tbody>
                     </table>
 
                     <details class="mt-5 rounded-lg border border-gray-200 bg-gray-50 p-4">
-                        <summary class="cursor-pointer font-semibold text-gray-900">Regularizar stock en PICKING</summary>
-                        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-gray-800">
+                        <summary class="cursor-pointer font-semibold text-gray-900"><AlmacenGuideText v-if="translation" :text="translation.picking" :highlight="false" /><template v-else>Regularizar stock en PICKING</template></summary>
+                        <ol v-if="translation" class="mt-3 list-decimal space-y-2 ps-5 text-sm text-gray-800">
+                            <li v-for="step in translation.pickingSteps" :key="step"><AlmacenGuideText :text="step" /></li>
+                        </ol>
+                        <ol v-else class="mt-3 list-decimal space-y-2 ps-5 text-sm text-gray-800">
                             <li>Abre Almacén → <strong class="text-red-700">Regularizar stock artículos</strong>.</li>
                             <li>Introduce <strong class="text-red-700">PICKING</strong> como ubicación.</li>
                             <li>Escribe la referencia exacta y pulsa <strong class="text-red-700">Enter</strong>.</li>
@@ -183,11 +241,11 @@ const locationCases = [
                                 v-for="shot in pickingScreenshots"
                                 :key="shot.label"
                                 type="button"
-                                class="rounded-lg border border-gray-200 bg-white p-3 text-left"
-                                @click="openScreenshot(shot)"
+                                class="rounded-lg border border-gray-200 bg-white p-3 text-start"
+                                @click="openScreenshot(translation ? { ...shot, label: translation.photoLabels[shot.label] } : shot)"
                             >
                                 <img :src="shot.url" alt="" class="max-h-36 max-w-full rounded object-contain" loading="lazy">
-                                <span class="mt-2 block text-sm font-medium text-orange-800 underline">{{ shot.label }} · Ampliar</span>
+                                <span class="mt-2 block text-sm font-medium text-orange-800 underline"><template v-if="translation"><AlmacenGuideText :text="translation.photoLabels[shot.label]" :highlight="false" /> · {{ translation.enlarge }}</template><template v-else>{{ shot.label }} · Ampliar</template></span>
                             </button>
                         </div>
                     </details>
@@ -196,22 +254,24 @@ const locationCases = [
         </div>
         <dialog
             ref="screenshotDialog"
+            :lang="language"
+            :dir="direction"
             aria-labelledby="screenshot-title"
             class="m-auto max-h-[92vh] w-[95vw] max-w-6xl overflow-auto rounded-xl border border-gray-200 bg-white p-4 shadow-xl backdrop:bg-black/70 sm:p-6"
             @click.self="screenshotDialog.close()"
         >
             <div class="mb-4 flex items-start justify-between gap-4">
-                <h2 id="screenshot-title" class="text-lg font-semibold text-gray-900">{{ activeScreenshot?.label }}</h2>
+                <h2 id="screenshot-title" class="text-lg font-semibold text-gray-900"><AlmacenGuideText v-if="translation && activeScreenshot" :text="activeScreenshot.label" :highlight="false" /><template v-else>{{ activeScreenshot?.label }}</template></h2>
                 <button
                     type="button"
                     autofocus
                     class="rounded border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800 hover:bg-gray-100"
                     @click="screenshotDialog.close()"
                 >
-                    Cerrar
+                    {{ translation ? translation.close : 'Cerrar' }}
                 </button>
             </div>
-            <img v-if="activeScreenshot" :src="activeScreenshot.url" :alt="activeScreenshot.label" class="mx-auto max-h-[75vh] max-w-full object-contain">
+            <img v-if="activeScreenshot" :src="activeScreenshot.url" :alt="translation ? activeScreenshot.label.replaceAll('[', '').replaceAll(']', '') : activeScreenshot.label" class="mx-auto max-h-[75vh] max-w-full object-contain">
         </dialog>
     </AuthenticatedLayout>
 </template>
